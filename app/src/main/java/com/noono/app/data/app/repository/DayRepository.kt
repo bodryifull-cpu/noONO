@@ -45,6 +45,7 @@ class DayRepository @Inject constructor(
      * ON DELETE CASCADE и сотрёт все записи дня (подвиги, срывы, дневник).
      */
     suspend fun markClean(date: String) {
+        if (date > LocalDate.today()) return // будущее не отмечаем (двойная защита под UI)
         val existing = getOrCreate(date)
         if (existing.status == DayStatus.RELAPSE) return // срыв не перезаписываем
         if (existing.status == DayStatus.CLEAN) return
@@ -54,6 +55,7 @@ class DayRepository @Inject constructor(
 
     /** Пометить день как срыв (вызывается из [RelapseRepository.insert]). */
     suspend fun markRelapse(date: String) {
+        if (date > LocalDate.today()) return
         getOrCreate(date)
         dayDao.updateStatus(date, DayStatus.RELAPSE, System.currentTimeMillis())
         valourRepository.onRelapseMarked(date)
@@ -61,6 +63,7 @@ class DayRepository @Inject constructor(
 
     /** Пометить день как отражённую тягу. */
     suspend fun markUrgeWon(date: String) {
+        if (date > LocalDate.today()) return
         val existing = getOrCreate(date)
         if (existing.status == DayStatus.RELAPSE) return
         dayDao.updateStatus(date, DayStatus.URGE_WON, System.currentTimeMillis())

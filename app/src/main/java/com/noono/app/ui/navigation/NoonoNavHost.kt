@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.noono.app.ui.blocker.BlockerScreen
 import com.noono.app.ui.calendar.CalendarScreen
+import com.noono.app.ui.day.DayScreen
 import com.noono.app.ui.halloffame.HallOfFameScreen
 import com.noono.app.ui.home.HomeScreen
 import com.noono.app.ui.onboarding.OnboardingScreen
@@ -36,8 +37,17 @@ object NavDestinations {
 
     /** Карточка срыва (КПТ). Без аргумента — новый срыв, с relapseId — дозаполнение. */
     const val RELAPSE = "relapse"
-    fun relapseRoute(relapseId: Long? = null): String =
-        if (relapseId == null) RELAPSE else "$RELAPSE?relapseId=$relapseId"
+    fun relapseRoute(relapseId: Long? = null, date: String? = null): String {
+        val params = buildList {
+            relapseId?.let { add("relapseId=$it") }
+            date?.let { add("date=$it") }
+        }
+        return if (params.isEmpty()) RELAPSE else "$RELAPSE?${params.joinToString("&")}"
+    }
+
+    /** Карточка дня календаря. */
+    const val DAY = "day"
+    fun dayRoute(date: String): String = "$DAY/$date"
 }
 
 /**
@@ -92,9 +102,14 @@ fun NoonoNavHost(
         }
 
         composable(
-            route = "${NavDestinations.RELAPSE}?relapseId={relapseId}",
+            route = "${NavDestinations.RELAPSE}?relapseId={relapseId}&date={date}",
             arguments = listOf(
                 navArgument("relapseId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("date") {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
@@ -109,7 +124,24 @@ fun NoonoNavHost(
         }
 
         composable(NavDestinations.CALENDAR) {
-            CalendarScreen()
+            CalendarScreen(
+                onNavigateToDay = { date -> navController.navigate(NavDestinations.dayRoute(date)) },
+            )
+        }
+
+        composable(
+            route = "${NavDestinations.DAY}/{date}",
+            arguments = listOf(navArgument("date") { type = NavType.StringType }),
+        ) {
+            DayScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToNewRelapse = { date ->
+                    navController.navigate(NavDestinations.relapseRoute(date = date))
+                },
+                onNavigateToEditRelapse = { relapseId ->
+                    navController.navigate(NavDestinations.relapseRoute(relapseId = relapseId))
+                },
+            )
         }
 
         composable(NavDestinations.HALL_OF_FAME) {

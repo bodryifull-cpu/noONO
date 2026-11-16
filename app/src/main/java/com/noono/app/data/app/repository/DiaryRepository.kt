@@ -44,6 +44,9 @@ class DiaryRepository @Inject constructor(
 
     fun observeForDay(dayId: String): Flow<List<DiaryEntity>> = diaryDao.observeForDay(dayId)
 
+    fun observeInRange(startEpoch: Long, endEpoch: Long): Flow<List<DiaryEntity>> =
+        diaryDao.observeInRange(startEpoch, endEpoch)
+
     /** Поиск по подстроке (для MVP-1 LIKE, в v1.0 переедем на FTS). */
     suspend fun search(query: String): List<DiaryEntity> = diaryDao.search(query)
 

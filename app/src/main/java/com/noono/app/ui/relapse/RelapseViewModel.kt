@@ -37,12 +37,24 @@ class RelapseViewModel @Inject constructor(
         ?.toLongOrNull()
         ?.takeIf { it > 0 }
 
+    /**
+     * Дата дозаполнения из карточки дня («YYYY-MM-DD»). Срыв фиксируется
+     * в полдень этого дня — точное время давнего ранения неизвестно,
+     * а полдень гарантированно не пересечёт границу дня ни в одном TZ
+     * при любом сдвге utcOffset ±14ч.
+     */
+    private val backfillDate: String? = savedStateHandle.get<String>("date")
+        ?.takeIf { LocalDate.isValid(it) }
+
     /** Режим дозаполнения (из SOS) вместо создания нового срыва. */
     val isEditMode: Boolean = existingRelapseId != null
 
+    private val initialDatetime: Long =
+        LocalDate.noonEpochOrNull(backfillDate ?: "") ?: System.currentTimeMillis()
+
     data class RelapseUiState(
         val loading: Boolean = false,
-        val datetime: Long = System.currentTimeMillis(),
+        val datetime: Long = 0,
         val tags: Set<String> = emptySet(),
         val moodBefore: Int? = null,
         val moodAfter: Int? = null,
@@ -58,7 +70,10 @@ class RelapseViewModel @Inject constructor(
     }
 
     private val _uiState = MutableStateFlow(
-        RelapseUiState(loading = existingRelapseId != null),
+        RelapseUiState(
+            loading = existingRelapseId != null,
+            datetime = initialDatetime,
+        ),
     )
     val uiState: StateFlow<RelapseUiState> = _uiState.asStateFlow()
 
@@ -138,7 +153,7 @@ class RelapseViewModel @Inject constructor(
                 relapseRepository.insert(
                     RelapseEntity(
                         datetime = s.datetime,
-                        dayId = LocalDate.fromEpoch(s.datetime),
+                        dayId = backfillDate ?: LocalDate.fromEpoch(s.datetime),
                         tagsCsv = tagsCsv,
                         moodBefore = s.moodBefore,
                         moodAfter = s.moodAfter,

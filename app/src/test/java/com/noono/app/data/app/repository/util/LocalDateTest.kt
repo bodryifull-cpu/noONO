@@ -79,4 +79,48 @@ class LocalDateTest {
             assertTrue("'$ch' is not digit", ch.isDigit())
         }
     }
+
+    // --- isValid / noonEpochOrNull (безопасность входных дат) -----------------
+
+    @Test
+    fun `isValid accepts real date`() {
+        assertTrue(LocalDate.isValid("2026-01-15"))
+    }
+
+    @Test
+    fun `isValid rejects malformed strings`() {
+        assertTrue(!LocalDate.isValid(""))
+        assertTrue(!LocalDate.isValid("2026-1-5"))
+        assertTrue(!LocalDate.isValid("15.01.2026"))
+        assertTrue(!LocalDate.isValid("2026/01/15"))
+        assertTrue(!LocalDate.isValid("not-a-date"))
+        assertTrue(!LocalDate.isValid("2026-01-15-extra"))
+    }
+
+    @Test
+    fun `isValid rejects nonexistent dates`() {
+        // SimpleDateFormat по умолчанию lenient: «31 февраля» докручивается
+        // в март. Round-trip проверка в isValid это отсекает.
+        assertTrue(!LocalDate.isValid("2026-02-31"))
+        assertTrue(!LocalDate.isValid("2026-13-01"))
+        assertTrue(!LocalDate.isValid("2026-00-10"))
+    }
+
+    @Test
+    fun `noonEpochOrNull returns null for invalid date`() {
+        assertEquals(null, LocalDate.noonEpochOrNull("2026-02-31"))
+        assertEquals(null, LocalDate.noonEpochOrNull("garbage"))
+        assertEquals(null, LocalDate.noonEpochOrNull(""))
+    }
+
+    @Test
+    fun `noonEpochOrNull round-trips to same date`() {
+        val noon = LocalDate.noonEpochOrNull("2026-01-15")
+        assertTrue(noon != null)
+        assertEquals("2026-01-15", LocalDate.fromEpoch(noon!!))
+        // Полдень: fromEpoch(полуночи) != fromEpoch(noon) в пределах дня —
+        // достаточно, что noon > startOfDay и < endOfDay.
+        assertTrue(noon > LocalDate.toEpochStartOfDay("2026-01-15"))
+        assertTrue(noon < LocalDate.toEpochEndOfDay("2026-01-15"))
+    }
 }

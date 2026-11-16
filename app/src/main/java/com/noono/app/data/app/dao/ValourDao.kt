@@ -34,7 +34,17 @@ interface ValourDao {
     @Query("UPDATE valour_total SET total_clean_days = total_clean_days + 1 WHERE id = 1")
     suspend fun incrementCleanDays(): Int
 
-    @Query("UPDATE valour_total SET total_relapses = total_relapses + 1, last_relapse_date = :date WHERE id = 1")
+    // last_relapse_date монотонен: MAX защищает от дозаполнения прошлого —
+    // иначе старая дата срыва перезаписала бы более свежую и сломала
+    // подсчёт чистых дней на главном экране.
+    @Query(
+        """
+        UPDATE valour_total
+        SET total_relapses = total_relapses + 1,
+            last_relapse_date = MAX(COALESCE(last_relapse_date, ''), :date)
+        WHERE id = 1
+        """
+    )
     suspend fun incrementRelapses(date: String): Int
 
     @Query("UPDATE valour_total SET total_urges_won = total_urges_won + 1 WHERE id = 1")

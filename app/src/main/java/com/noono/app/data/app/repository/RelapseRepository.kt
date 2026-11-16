@@ -21,6 +21,8 @@ class RelapseRepository @Inject constructor(
 ) {
 
     suspend fun insert(relapse: RelapseEntity): Long {
+        // Срыв нельзя зафиксировать «в будущее» (испорченные часы/баг UI).
+        if (relapse.dayId > com.noono.app.data.app.repository.util.LocalDate.today()) return -1
         // FK relapses.day_id → days.date: день должен существовать до вставки.
         dayRepository.getOrCreate(relapse.dayId)
         val id = relapseDao.insert(relapse)

@@ -40,6 +40,9 @@ interface DiaryDao {
     @Query("SELECT * FROM diary_entries WHERE day_id = :dayId ORDER BY datetime DESC")
     fun observeForDay(dayId: String): Flow<List<DiaryEntity>>
 
+    @Query("SELECT * FROM diary_entries WHERE datetime BETWEEN :start AND :end ORDER BY datetime DESC")
+    fun observeInRange(start: Long, end: Long): Flow<List<DiaryEntity>>
+
     @Query("SELECT * FROM diary_entries WHERE text LIKE '%' || :query || '%' ORDER BY datetime DESC")
     suspend fun search(query: String): List<DiaryEntity>
 

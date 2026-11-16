@@ -15,6 +15,22 @@ import java.util.TimeZone
  */
 object LocalDate {
 
+    /** Строгая проверка формата «YYYY-MM-DD» (даты из SavedStateHandle/аргументов навигации). */
+    private val DATE_PATTERN = Regex("""^\d{4}-\d{2}-\d{2}$""")
+
+    fun isValid(date: String): Boolean {
+        if (!DATE_PATTERN.matches(date)) return false
+        // Парсинг не должен тихо «докручивать» несуществующие даты (2026-02-31).
+        val parsed = formatter.get()?.parse(date) ?: return false
+        return formatter.get()?.format(parsed) == date
+    }
+
+    /** Epoch полудня (12:00 локального TZ) для даты; null при невалидной дате. */
+    fun noonEpochOrNull(date: String): Long? {
+        if (!isValid(date)) return null
+        return toEpochStartOfDay(date) + 12 * 60 * 60 * 1000L
+    }
+
     private val formatter: ThreadLocal<SimpleDateFormat> = object : ThreadLocal<SimpleDateFormat>() {
         override fun initialValue(): SimpleDateFormat =
             SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {

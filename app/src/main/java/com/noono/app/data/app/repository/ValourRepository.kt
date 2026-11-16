@@ -39,9 +39,12 @@ class ValourRepository @Inject constructor(
     suspend fun onCleanDayMarked(date: String) {
         val existing = valourDao.get() ?: ValourTotalEntity()
         val previousStart = existing.currentStreakStart
+        val today = LocalDate.today()
 
-        if (previousStart == null) {
-            // Начинаем новый стрик.
+        if (previousStart == null && date >= today) {
+            // Начинаем новый стрик. Дозаполнение ПРОШЛОГО чистого дня
+            // стрик не начинает — иначе счётчик на главном «дорисует» дни
+            // между той датой и сегодня, в которых юзер не отмечался.
             valourDao.setCurrentStreakStart(date)
         }
         // Если стрик уже шёл — start не меняется.
@@ -53,6 +56,8 @@ class ValourRepository @Inject constructor(
             val start = previousStart ?: date
             LocalDate.daysBetween(start, date)
         }
+        // Отрицательный результат (дата раньше start) best не портит:
+        // MAX(best, streak) в DAO отсекает.
         valourDao.updateBestStreakIfHigher(newStreak)
     }
 
@@ -63,11 +68,21 @@ class ValourRepository @Inject constructor(
         // Здесь — только счётчик.
     }
 
-    /** Юзер зафиксировал срыв. */
+    /**
+     * Юзер зафиксировал срыв.
+     *
+     * Стрик обнуляется ТОЛЬКО если срыв попадает в него (дата срыва не раньше
+     * начала стрика). Дозаполнение давней истории действующий стрик не роняет.
+     * Доблесть и bestStreak НЕ трогаем (анти-стыд).
+     */
     suspend fun onRelapseMarked(date: String) {
-        // Стрик обнуляется. Доблесть и bestStreak НЕ трогаем (анти-стыд).
+        val existing = valourDao.get() ?: ValourTotalEntity()
+        val streakStart = existing.currentStreakStart
+
         valourDao.incrementRelapses(date)
-        valourDao.resetCurrentStreak()
+        if (streakStart == null || date >= streakStart) {
+            valourDao.resetCurrentStreak()
+        }
         // totalRelapses нужен для анти-стигмы-логики Ордена Восставшего —
         // он считается «после первого срыва, юзер вернулся к 7 чистым».
     }
