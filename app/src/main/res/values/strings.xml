@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">noONO</string>
+    <string name="disguise_app_name">Заметки</string>
 
     <!-- Канал уведомлений блокировщика -->
     <string name="notif_channel_blocker">Блокировщик активен</string>
@@ -50,4 +51,11 @@
     <string name="nav_blocker">Блокировщик</string>
     <string name="nav_calendar">Календарь</string>
     <string name="nav_hall_of_fame">Зал славы</string>
+    <string name="nav_diary">Дневник</string>
+
+    <!-- Ежедневное напоминание чек-ина -->
+    <string name="reminder_title">Вечерний чек-ин</string>
+    <string name="reminder_text">Как прошёл день? Отметь его, пока память свежа.</string>
+    <string name="reminder_channel_name">Ежедневный чек-ин</string>
+    <string name="reminder_channel_desc">Локальное напоминание отметить день. Ничего не уходит наружу.</string>
 </resources>

@@ -30,6 +30,9 @@ interface OrderDao {
     suspend fun loadCollection(): List<OrderEntity>
 
     @Query("SELECT * FROM orders ORDER BY awarded_at DESC")
+    suspend fun loadAll(): List<OrderEntity>
+
+    @Query("SELECT * FROM orders ORDER BY awarded_at DESC")
     fun observeAll(): Flow<List<OrderEntity>>
 
     @Query("SELECT * FROM orders WHERE type = :type AND tier = :tier LIMIT 1")
@@ -44,4 +47,8 @@ interface OrderDao {
     /** Лента вручений (для UI «Зал Славы»). */
     @Query("SELECT * FROM orders WHERE awarded_at <= :beforeEpoch ORDER BY awarded_at DESC LIMIT :limit")
     suspend fun loadRecentAwards(beforeEpoch: Long, limit: Int): List<OrderEntity>
+
+    /** Полное удаление коллекции (функция «стереть всё» в настройках). */
+    @Query("DELETE FROM orders")
+    suspend fun deleteAll(): Int
 }

@@ -61,6 +61,7 @@ class OnboardingViewModel @Inject constructor(
     private val dataStore: OnboardingDataStore,
     private val settingsRepository: SettingsRepository,
     private val consentRepository: ConsentRepository,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     /**
@@ -114,6 +115,16 @@ class OnboardingViewModel @Inject constructor(
 
             // Согласие на самоконтроль — его же читает VpnController.
             consentRepository.setAccepted(true)
+
+            // Маскировку применяем сразу (пакет-менеджер), не ждём рестарта.
+            com.noono.app.system.disguise.DisguiseManager.setDisguised(context, disguiseMode)
+
+            // Напоминание планируем сразу: AlarmManager не переживает
+            // перезагрузку, поэтому при старте процесса его всё равно
+            // восстанавливает NoonoApplication.
+            if (reminderTime != null) {
+                com.noono.app.system.reminder.CheckinReminderScheduler.schedule(context, reminderTime)
+            }
 
             // Последним — флаг: именно он переключает приложение на Home.
             dataStore.markCompleted()

@@ -19,6 +19,9 @@ interface UrgeDao {
     @Query("SELECT * FROM urges ORDER BY datetime DESC")
     fun observeAll(): Flow<List<UrgeEntity>>
 
+    @Query("SELECT * FROM urges ORDER BY datetime DESC")
+    suspend fun loadAll(): List<UrgeEntity>
+
     @Query("SELECT * FROM urges WHERE day_id = :dayId ORDER BY datetime DESC")
     fun observeForDay(dayId: String): Flow<List<UrgeEntity>>
 

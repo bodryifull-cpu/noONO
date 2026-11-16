@@ -43,6 +43,9 @@ interface SettingsDao {
     @Query("UPDATE settings SET reminder_time = :time WHERE id = 1")
     suspend fun setReminderTime(time: String?): Int
 
+    @Query("UPDATE settings SET biometrics_enabled = :enabled WHERE id = 1")
+    suspend fun setBiometrics(enabled: Boolean): Int
+
     @Query("UPDATE settings SET risk_window_enabled = :enabled, risk_window_start_hour = :startHour, risk_window_end_hour = :endHour WHERE id = 1")
     suspend fun setRiskWindow(enabled: Boolean, startHour: Int?, endHour: Int?): Int
 }

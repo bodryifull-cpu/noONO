@@ -38,6 +38,9 @@ interface RelapseDao {
     @Query("SELECT * FROM relapses ORDER BY datetime DESC")
     fun observeAll(): Flow<List<RelapseEntity>>
 
+    @Query("SELECT * FROM relapses ORDER BY datetime DESC")
+    suspend fun loadAll(): List<RelapseEntity>
+
     @Query("SELECT * FROM relapses ORDER BY datetime DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<RelapseEntity>>
 

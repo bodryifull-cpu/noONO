@@ -34,8 +34,15 @@ class DayRepository @Inject constructor(
     fun observeRange(start: String, end: String): Flow<List<DayEntity>> =
         dayDao.observeRange(start, end)
 
+    fun observeAll(): Flow<List<DayEntity>> = dayDao.observeAll()
+
     suspend fun loadRange(start: String, end: String): List<DayEntity> =
         dayDao.loadRange(start, end)
+
+    suspend fun loadAll(): List<DayEntity> = dayDao.loadAll()
+
+    /** Полное удаление истории дней (CASCADE сотрёт срывы/тяги/дневник/подвиги). */
+    suspend fun deleteAllHistory(): Int = dayDao.deleteAll()
 
     /**
      * Пометить день как [CLEAN]. Используется утренним чек-ином или

@@ -69,6 +69,8 @@ fun HomeScreen(
     onNavigateToBlocker: () -> Unit,
     onNavigateToSos: () -> Unit,
     onNavigateToRelapse: () -> Unit,
+    onNavigateToAnalytics: () -> Unit,
+    onNavigateToSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -115,6 +117,26 @@ fun HomeScreen(
             }
         }
         item { BlockerCard(running = state.blockerRunning, onNavigateToBlocker = onNavigateToBlocker) }
+        // Аналитика и настройки — компактные вторичные входы.
+        item {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = NoonoDimens.ScreenPadding, vertical = 6.dp),
+            ) {
+                NoonoSecondaryButton(
+                    text = "Аналитика",
+                    onClick = onNavigateToAnalytics,
+                    modifier = Modifier.weight(1f),
+                )
+                NoonoSecondaryButton(
+                    text = "Настройки",
+                    onClick = onNavigateToSettings,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
         item { HonestRelapseButton(onClick = onNavigateToRelapse) }
         item { Spacer(Modifier.height(24.dp)) }
     }

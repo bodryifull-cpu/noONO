@@ -47,6 +47,8 @@ class RelapseRepository @Inject constructor(
 
     suspend fun loadRecent(limit: Int): List<RelapseEntity> = relapseDao.loadRecent(limit)
 
+    suspend fun loadAll(): List<RelapseEntity> = relapseDao.loadAll()
+
     fun observeInRange(startEpoch: Long, endEpoch: Long): Flow<List<RelapseEntity>> =
         relapseDao.observeInRange(startEpoch, endEpoch)
 

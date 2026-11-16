@@ -83,13 +83,49 @@
 
         <activity
             android:name=".ui.MainActivity"
-            android:exported="true"
+            android:exported="false"
             android:theme="@style/Theme.Noono">
+            <!--
+                Без LAUNCHER-фильтра: точки входа — activity-alias'ы ниже
+                (стандартная схема runtime-маскировки иконки: переключаем
+                включённый алиас, сама активность всегда работает).
+            -->
+        </activity>
+
+        <!-- Обычная иконка (по умолчанию). -->
+        <activity-alias
+            android:name=".AliasDefault"
+            android:targetActivity=".ui.MainActivity"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/app_name"
+            android:enabled="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <!-- Маскировка: иконка и название «Заметки» (включается из настроек). -->
+        <activity-alias
+            android:name=".AliasDisguise"
+            android:targetActivity=".ui.MainActivity"
+            android:exported="true"
+            android:icon="@mipmap/ic_disguise"
+            android:roundIcon="@mipmap/ic_disguise_round"
+            android:label="@string/disguise_app_name"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Ежедневное локальное напоминание чек-ина. -->
+        <receiver
+            android:name=".system.reminder.CheckinReminderReceiver"
+            android:exported="false" />
 
         <!--
             BlockerVpnService — ядро блокировщика.

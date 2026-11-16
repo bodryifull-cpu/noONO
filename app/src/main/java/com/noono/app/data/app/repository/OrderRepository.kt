@@ -54,4 +54,10 @@ class OrderRepository @Inject constructor(
         orderDao.highestTierForType(type)
 
     suspend fun countByType(type: OrderType): Int = orderDao.countByType(type)
+
+    suspend fun loadAll(): List<OrderEntity> = orderDao.loadAll()
+
+    suspend fun deleteAll() {
+        orderDao.deleteAll()
+    }
 }

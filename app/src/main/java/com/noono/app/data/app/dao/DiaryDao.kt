@@ -34,6 +34,9 @@ interface DiaryDao {
     @Query("SELECT * FROM diary_entries ORDER BY datetime DESC")
     fun observeAll(): Flow<List<DiaryEntity>>
 
+    @Query("SELECT * FROM diary_entries ORDER BY datetime DESC")
+    suspend fun loadAll(): List<DiaryEntity>
+
     @Query("SELECT * FROM diary_entries ORDER BY datetime DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<DiaryEntity>>
 

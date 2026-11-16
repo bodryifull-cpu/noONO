@@ -1,0 +1,133 @@
+package com.noono.app.ui.settings
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.noono.app.data.app.export.DataPortabilityRepository
+import com.noono.app.data.app.repository.SettingsRepository
+import com.noono.app.data.app.security.PinHasher
+import com.noono.app.system.disguise.DisguiseManager
+import com.noono.app.system.reminder.CheckinReminderScheduler
+import com.noono.app.system.security.BiometricGate
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/**
+ * Состояние настроек.
+ */
+data class SettingsUiState(
+    val pinSet: Boolean = false,
+    val biometricsEnabled: Boolean = false,
+    /** Есть ли на устройстве рабочая биометрия. */
+    val biometricsAvailable: Boolean = false,
+    val disguiseOn: Boolean = false,
+    val reminderTime: String? = null,
+    val working: Boolean = false,
+    val doneMessage: String? = null,
+)
+
+/**
+ * ViewModel настроек и безопасности.
+ *
+ * Безопасность: PIN валидируется строго (4–6 цифр), хэшируется PBKDF2
+ * до касания БД; биометрия не включается без доступного сенсора;
+ * маскировка синхронизирует PackageManager и настройки; напоминание
+ * планируется только валидным HH:mm; удаление прогресса не трогает PIN.
+ */
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val settingsRepository: SettingsRepository,
+    private val dataPortability: DataPortabilityRepository,
+) : ViewModel() {
+
+    private val pinRegex = Regex("""^\d{4,6}$""")
+
+    val uiState: StateFlow<SettingsUiState> = settingsRepository.observe()
+        .map { entity ->
+            SettingsUiState(
+                pinSet = entity?.pinHash != null,
+                biometricsEnabled = entity?.biometricsEnabled == true,
+                biometricsAvailable = BiometricGate.canAuthenticate(context),
+                disguiseOn = entity?.disguiseOn == true,
+                reminderTime = entity?.reminderTime,
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = SettingsUiState(biometricsAvailable = BiometricGate.canAuthenticate(context)),
+        )
+
+    /** Установить/сменить PIN. @return null при успехе, текст ошибки иначе. */
+    fun changePin(pin: String): String? {
+        if (!pinRegex.matches(pin)) return "PIN — от 4 до 6 цифр"
+        val salt = PinHasher.generateSalt()
+        val hash = PinHasher.hash(pin, salt, iterations = 100_000)
+        viewModelScope.launch {
+            try {
+                settingsRepository.setPinHash(
+                    hash = PinHasher.toHex(hash),
+                    salt = PinHasher.toHex(salt),
+                    iterations = 100_000,
+                )
+            } finally {
+                // Обнуляем ПОСЛЕ сохранения (внутри корутины), иначе fill(0)
+                // снаружи обнулит массивы до того, как coroutine их прочитает.
+                hash.fill(0)
+                salt.fill(0)
+            }
+        }
+        return null
+    }
+
+    fun clearPin() {
+        viewModelScope.launch { settingsRepository.clearPin() }
+    }
+
+    fun setBiometrics(enabled: Boolean) {
+        if (enabled && !BiometricGate.canAuthenticate(context)) return
+        viewModelScope.launch { settingsRepository.setBiometrics(enabled) }
+    }
+
+    fun setDisguise(on: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setDisguise(on, null)
+            DisguiseManager.setDisguised(context, on)
+        }
+    }
+
+    /** Включить напоминание на HH:mm; null — выключить. */
+    fun setReminder(time: String?) {
+        viewModelScope.launch {
+            settingsRepository.setReminderTime(time)
+            if (time != null) {
+                CheckinReminderScheduler.schedule(context, time)
+            } else {
+                CheckinReminderScheduler.cancel(context)
+            }
+        }
+    }
+
+    /** Экспорт JSON (синхронно для записи в выбранный документ). */
+    suspend fun exportJson(): String = dataPortability.exportJson()
+
+    /** Полный сброс прогресса. PIN и настройки сохраняются. */
+    fun deleteAllProgress(onDone: (removedDays: Int) -> Unit) {
+        viewModelScope.launch {
+            val removed = dataPortability.deleteAllProgress()
+            onDone(removed)
+        }
+    }
+
+    fun consumeDoneMessage() {
+        // doneMessage используется одноразово через stateIn-копию; здесь —
+        // заглушка для будущего расширения (snackbar-подобный фидбек).
+    }
+}

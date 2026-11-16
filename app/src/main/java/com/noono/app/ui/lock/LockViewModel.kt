@@ -30,6 +30,15 @@ class LockViewModel @Inject constructor(
             initialValue = null,
         )
 
+    /** Биометрия включена в настройках (для кнопки на экране блокировки). */
+    val biometricsEnabled: StateFlow<Boolean> = settingsRepository.observe()
+        .map { it?.biometricsEnabled == true }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = false,
+        )
+
     /** Сверить введённый PIN с сохранённым хэшем (constant-time). */
     suspend fun verify(pin: String): Boolean {
         val settings = settingsRepository.get()

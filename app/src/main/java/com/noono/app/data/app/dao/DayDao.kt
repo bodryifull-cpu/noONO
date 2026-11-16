@@ -36,6 +36,9 @@ interface DayDao {
     @Query("SELECT * FROM days WHERE date BETWEEN :start AND :end ORDER BY date ASC")
     fun observeRange(start: String, end: String): Flow<List<DayEntity>>
 
+    @Query("SELECT * FROM days ORDER BY date ASC")
+    fun observeAll(): Flow<List<DayEntity>>
+
     @Query("SELECT * FROM days WHERE date BETWEEN :start AND :end ORDER BY date ASC")
     suspend fun loadRange(start: String, end: String): List<DayEntity>
 
@@ -50,4 +53,11 @@ interface DayDao {
 
     @Query("SELECT COUNT(*) FROM days")
     suspend fun totalCount(): Int
+
+    @Query("SELECT * FROM days ORDER BY date ASC")
+    suspend fun loadAll(): List<DayEntity>
+
+    /** Полное удаление истории дней; записи-сателлиты удаляются по FK CASCADE. */
+    @Query("DELETE FROM days")
+    suspend fun deleteAll(): Int
 }

@@ -41,6 +41,8 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setReminderTime(time: String?) = settingsDao.setReminderTime(time)
 
+    suspend fun setBiometrics(enabled: Boolean) = settingsDao.setBiometrics(enabled)
+
     suspend fun setRiskWindow(enabled: Boolean, startHour: Int?, endHour: Int?) =
         settingsDao.setRiskWindow(enabled, startHour, endHour)
 

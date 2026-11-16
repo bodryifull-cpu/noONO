@@ -2,6 +2,7 @@ package com.noono.app.data.app.repository
 
 import com.noono.app.data.app.dao.DiaryDao
 import com.noono.app.data.app.entity.DiaryEntity
+import com.noono.app.data.app.enums.DailyDeedType
 import com.noono.app.data.app.repository.util.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -18,6 +19,7 @@ class DiaryRepository @Inject constructor(
     private val diaryDao: DiaryDao,
     private val valourRepository: ValourRepository,
     private val dayRepository: DayRepository,
+    private val dailyDeedRepository: DailyDeedRepository,
 ) {
 
     suspend fun insert(entry: DiaryEntity): Long {
@@ -25,6 +27,9 @@ class DiaryRepository @Inject constructor(
         dayRepository.getOrCreate(entry.dayId)
         val id = diaryDao.insert(entry)
         valourRepository.onDiaryEntryAdded()
+        // Исповедь пером (+15): подвиг начисляется за сам факт записи.
+        // complete() идемпотентен — за день начислится один раз.
+        dailyDeedRepository.complete(entry.dayId, DailyDeedType.PEN_CONFESSION)
         return id
     }
 
@@ -39,6 +44,8 @@ class DiaryRepository @Inject constructor(
     suspend fun getById(id: Long): DiaryEntity? = diaryDao.getById(id)
 
     fun observeAll(): Flow<List<DiaryEntity>> = diaryDao.observeAll()
+
+    suspend fun loadAll(): List<DiaryEntity> = diaryDao.loadAll()
 
     fun observeRecent(limit: Int): Flow<List<DiaryEntity>> = diaryDao.observeRecent(limit)
 

@@ -22,14 +22,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noono.app.R
+import com.noono.app.system.security.BiometricGate
 import com.noono.app.ui.components.NoonoPrimaryButton
+import com.noono.app.ui.components.NoonoSecondaryButton
 import com.noono.app.ui.components.NoonoHeraldicDivider
 import com.noono.app.ui.palette.NoonoPalette
 import com.noono.app.ui.palette.NoonoType
@@ -51,6 +56,9 @@ fun LockScreen(
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val biometricsEnabled by viewModel.biometricsEnabled.collectAsStateWithLifecycle()
+    val showBiometricButton = biometricsEnabled && BiometricGate.canAuthenticate(context)
 
     Surface(modifier = Modifier.fillMaxSize(), color = NoonoPalette.Background) {
         Column(
@@ -134,6 +142,23 @@ fun LockScreen(
                 enabled = pin.length >= 4,
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            if (showBiometricButton) {
+                Spacer(Modifier.height(12.dp))
+                NoonoSecondaryButton(
+                    text = "Войти по биометрии",
+                    onClick = {
+                        val activity = context as? FragmentActivity ?: return@NoonoSecondaryButton
+                        BiometricGate.show(
+                            activity = activity,
+                            title = "Крепость закрыта",
+                            subtitle = "Подтверди личность",
+                            onSuccess = { onUnlocked() },
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
 
             Spacer(Modifier.height(16.dp))
             Text(

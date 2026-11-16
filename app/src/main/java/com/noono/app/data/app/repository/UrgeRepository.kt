@@ -89,5 +89,7 @@ class UrgeRepository @Inject constructor(
 
     suspend fun countWon(): Int = urgeDao.countWon()
 
+    suspend fun loadAll(): List<UrgeEntity> = urgeDao.loadAll()
+
     suspend fun countWonSince(since: Long): Int = urgeDao.countWonSince(since)
 }

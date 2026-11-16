@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Star
@@ -73,6 +74,7 @@ fun NoonoBottomBar(
         ) {
             val items = listOf(
                 BottomNavItem.Home,
+                BottomNavItem.Diary,
                 BottomNavItem.Blocker,
                 BottomNavItem.Calendar,
                 BottomNavItem.HallOfFame,
@@ -138,6 +140,11 @@ private data class BottomNavItem(
             route = NavDestinations.HOME,
             label = "Главная",
             icon = Icons.Default.Home,
+        )
+        val Diary = BottomNavItem(
+            route = NavDestinations.DIARY,
+            label = "Дневник",
+            icon = Icons.Default.Edit,
         )
         val Blocker = BottomNavItem(
             route = NavDestinations.BLOCKER,

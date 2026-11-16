@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Маскировочный форграунд: лист заметок с линиями и закладкой.
+    Нейтральный, не выдаёт тему приложения.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Листок -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,24 L72,24 L72,84 L36,84 Z" />
+
+    <!-- Скруглённые углы листа (визуально через кайму) -->
+    <path
+        android:strokeColor="#B9B2A4"
+        android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M38,26 L70,26 L70,82 L38,82 Z" />
+
+    <!-- Линии текста -->
+    <path
+        android:strokeColor="#8A8478"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M44,40 L64,40" />
+    <path
+        android:strokeColor="#8A8478"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M44,50 L64,50" />
+    <path
+        android:strokeColor="#8A8478"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M44,60 L58,60" />
+
+    <!-- Закладка -->
+    <path
+        android:fillColor="#C8A24B"
+        android:pathData="M62,24 L70,24 L70,36 L66,32.5 L62,36 Z" />
+</vector>

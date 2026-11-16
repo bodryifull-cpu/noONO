@@ -9,11 +9,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.noono.app.ui.blocker.BlockerScreen
 import com.noono.app.ui.calendar.CalendarScreen
+import com.noono.app.ui.analytics.AnalyticsScreen
 import com.noono.app.ui.day.DayScreen
+import com.noono.app.ui.diary.DiaryEntryScreen
+import com.noono.app.ui.diary.DiaryScreen
 import com.noono.app.ui.halloffame.HallOfFameScreen
 import com.noono.app.ui.home.HomeScreen
 import com.noono.app.ui.onboarding.OnboardingScreen
 import com.noono.app.ui.relapse.RelapseScreen
+import com.noono.app.ui.settings.SettingsScreen
 import com.noono.app.ui.sos.SosScreen
 
 /**
@@ -48,6 +52,16 @@ object NavDestinations {
     /** Карточка дня календаря. */
     const val DAY = "day"
     fun dayRoute(date: String): String = "$DAY/$date"
+
+    /** Дневник. */
+    const val DIARY = "diary"
+    const val DIARY_ENTRY = "diary_entry"
+
+    /** Аналитика пути. */
+    const val ANALYTICS = "analytics"
+
+    /** Настройки и безопасность. */
+    const val SETTINGS = "settings"
 }
 
 /**
@@ -89,6 +103,8 @@ fun NoonoNavHost(
                 onNavigateToBlocker = { navController.navigate(NavDestinations.BLOCKER) },
                 onNavigateToSos = { navController.navigate(NavDestinations.SOS) },
                 onNavigateToRelapse = { navController.navigate(NavDestinations.relapseRoute()) },
+                onNavigateToAnalytics = { navController.navigate(NavDestinations.ANALYTICS) },
+                onNavigateToSettings = { navController.navigate(NavDestinations.SETTINGS) },
             )
         }
 
@@ -146,6 +162,24 @@ fun NoonoNavHost(
 
         composable(NavDestinations.HALL_OF_FAME) {
             HallOfFameScreen()
+        }
+
+        composable(NavDestinations.DIARY) {
+            DiaryScreen(
+                onNavigateToNewEntry = { navController.navigate(NavDestinations.DIARY_ENTRY) },
+            )
+        }
+
+        composable(NavDestinations.DIARY_ENTRY) {
+            DiaryEntryScreen(onDone = { navController.popBackStack() })
+        }
+
+        composable(NavDestinations.ANALYTICS) {
+            AnalyticsScreen()
+        }
+
+        composable(NavDestinations.SETTINGS) {
+            SettingsScreen()
         }
     }
 }
