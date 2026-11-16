@@ -1,6 +1,5 @@
 package com.noono.app.ui.sos
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -15,13 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,14 +24,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noono.app.ui.components.NoonoCard
+import com.noono.app.ui.components.NoonoPrimaryButton
+import com.noono.app.ui.components.NoonoSecondaryButton
 import com.noono.app.ui.palette.NoonoPalette
+import com.noono.app.ui.palette.NoonoType
 
 /**
  * SOS-экран (urge surfing): таймер волны тяги + дыхание 4-4-6 + HRT-предложения.
@@ -71,7 +66,6 @@ fun SosScreen(
                     onLost = { viewModel.finish(coped = false) },
                 )
                 SosViewModel.Result.WON -> ResultContent(
-                    emoji = "⚔",
                     title = "Натиск отражён",
                     text = "Волна пережита. Так тренируется сила воли — " +
                         "каждая отражённая тяга делает следующую слабее." +
@@ -80,7 +74,6 @@ fun SosScreen(
                     onDone = onDone,
                 )
                 SosViewModel.Result.LOST -> ResultContent(
-                    emoji = "🩹",
                     title = "Ранение — не поражение",
                     text = "Срыв зафиксирован как ранение в бою. " +
                         "Доблесть, ордена и ранг остаются при тебе. " +
@@ -109,26 +102,25 @@ private fun TimerContent(
 ) {
     Text(
         text = "Пережди волну",
-        fontSize = 24.sp,
-        fontWeight = FontWeight.Bold,
-        color = NoonoPalette.Gold,
+        style = NoonoType.LargeTitle,
+        color = NoonoPalette.Ink,
     )
     Spacer(Modifier.height(4.dp))
     Text(
         text = "Тяга — как волна: набирает силу, достигает пика и спадает. Дыши.",
-        fontSize = 13.sp,
+        style = NoonoType.Callout,
         color = NoonoPalette.Steel,
         textAlign = TextAlign.Center,
     )
     // Признание тяги — первый шаг (КПТ): назвать волну, а не бороться вслепую.
     Text(
         text = "То, что ты здесь — уже признание тяги. Это половина победы.",
-        fontSize = 12.sp,
-        color = NoonoPalette.Steel.copy(alpha = 0.6f),
+        style = NoonoType.Caption,
+        color = NoonoPalette.SteelDim,
         textAlign = TextAlign.Center,
     )
 
-    Spacer(Modifier.height(32.dp))
+    Spacer(Modifier.height(28.dp))
 
     BreathCircle(
         phase = state.breathPhase,
@@ -142,15 +134,13 @@ private fun TimerContent(
     val ss = state.remainingSeconds % 60
     Text(
         text = "%d:%02d".format(mm, ss),
-        fontSize = 40.sp,
-        fontWeight = FontWeight.Bold,
-        color = NoonoPalette.Steel,
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+        style = NoonoType.Display,
+        color = NoonoPalette.Ink,
     )
     Text(
         text = "до спада волны",
-        fontSize = 12.sp,
-        color = NoonoPalette.Steel.copy(alpha = 0.6f),
+        style = NoonoType.Caption,
+        color = NoonoPalette.SteelDim,
     )
 
     Spacer(Modifier.height(24.dp))
@@ -161,31 +151,19 @@ private fun TimerContent(
 
     Spacer(Modifier.height(24.dp))
 
-    Button(
+    NoonoPrimaryButton(
+        text = "Волна отступила",
         onClick = onWon,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = NoonoPalette.Gold,
-            contentColor = Color(0xFF1A1A1A),
-        ),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
-    ) {
-        Text("Волна отступила", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-    }
+        modifier = Modifier.fillMaxWidth(),
+    )
 
     Spacer(Modifier.height(12.dp))
 
-    OutlinedButton(
+    NoonoSecondaryButton(
+        text = "Не удержался",
         onClick = onLost,
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = NoonoPalette.Steel),
-        border = BorderStroke(1.dp, NoonoPalette.Steel.copy(alpha = 0.3f)),
-        shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text("Не удержался", fontSize = 14.sp)
-    }
+    )
 }
 
 /**
@@ -196,53 +174,42 @@ private fun TimerContent(
 private fun HrtSuggestions() {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = "Перебей тягу телом (HRT)",
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            color = NoonoPalette.Steel,
+            text = "Перебей тягу телом",
+            style = NoonoType.Headline,
+            color = NoonoPalette.Ink,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            text = "Тяга живёт в привычке. Дай телу другое действие — волна спадёт быстрее.",
-            fontSize = 11.sp,
-            color = NoonoPalette.Steel.copy(alpha = 0.6f),
+            text = "HRT: тяга живёт в привычке. Дай телу другое действие — волна спадёт быстрее.",
+            style = NoonoType.Caption,
+            color = NoonoPalette.SteelDim,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         HrtSuggestion(emoji = "🚶", title = "Прогулка", detail = "10 минут на воздухе, без телефона")
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         HrtSuggestion(emoji = "🚿", title = "Холодный душ", detail = "30 секунд — мгновенный сброс возбуждения")
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         HrtSuggestion(emoji = "💪", title = "20 отжиманий", detail = "до лёгкого жжения в мышцах")
     }
 }
 
 @Composable
 private fun HrtSuggestion(emoji: String, title: String, detail: String) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-        ) {
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = emoji, fontSize = 20.sp)
             Spacer(Modifier.size(12.dp))
             Column {
                 Text(
                     text = title,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = NoonoPalette.Steel,
+                    style = NoonoType.Callout,
+                    color = NoonoPalette.Ink,
                 )
                 Text(
                     text = detail,
-                    fontSize = 11.sp,
-                    color = NoonoPalette.Steel.copy(alpha = 0.6f),
+                    style = NoonoType.Caption2,
+                    color = NoonoPalette.SteelDim,
                 )
             }
         }
@@ -263,23 +230,21 @@ private fun BreathCircle(
                 .clip(CircleShape)
                 .background(NoonoPalette.DeepBlue.copy(alpha = 0.35f))
                 .border(
-                    BorderStroke(2.dp, NoonoPalette.Gold.copy(alpha = 0.5f)),
-                    CircleShape,
+                    width = 1.dp,
+                    color = NoonoPalette.Gold.copy(alpha = 0.5f),
+                    shape = CircleShape,
                 ),
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = phase.label,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
+                style = NoonoType.Headline,
                 color = NoonoPalette.Gold,
             )
             Text(
                 text = "$secondsLeft",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Steel,
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                style = NoonoType.Display,
+                color = NoonoPalette.Ink,
             )
         }
     }
@@ -297,7 +262,6 @@ private fun breathScale(
 
 @Composable
 private fun ResultContent(
-    emoji: String,
     title: String,
     text: String,
     buttonText: String,
@@ -305,61 +269,41 @@ private fun ResultContent(
     secondaryButtonText: String? = null,
     onSecondary: (() -> Unit)? = null,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(28.dp),
+            modifier = Modifier.padding(12.dp),
         ) {
-            Text(text = emoji, fontSize = 48.sp)
-            Spacer(Modifier.height(12.dp))
             Text(
                 text = title,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
+                style = NoonoType.Title,
                 color = NoonoPalette.Gold,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = text,
-                fontSize = 14.sp,
+                style = NoonoType.Body,
                 color = NoonoPalette.Steel,
                 textAlign = TextAlign.Center,
-                fontStyle = FontStyle.Italic,
             )
         }
     }
 
     Spacer(Modifier.height(24.dp))
 
-    Button(
+    NoonoPrimaryButton(
+        text = buttonText,
         onClick = onDone,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = NoonoPalette.Bronze,
-            contentColor = Color.White,
-        ),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(52.dp),
-    ) {
-        Text(buttonText, fontSize = 15.sp)
-    }
+        modifier = Modifier.fillMaxWidth(),
+    )
 
     if (secondaryButtonText != null && onSecondary != null) {
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(
+        NoonoSecondaryButton(
+            text = secondaryButtonText,
             onClick = onSecondary,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = NoonoPalette.Steel),
-            border = BorderStroke(1.dp, NoonoPalette.Steel.copy(alpha = 0.3f)),
-            shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(secondaryButtonText, fontSize = 14.sp)
-        }
+        )
     }
 }

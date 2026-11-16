@@ -1,24 +1,26 @@
 package com.noono.app.ui.halloffame
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.noono.app.ui.components.NoonoCard
+import com.noono.app.ui.components.NoonoLargeTitle
+import com.noono.app.ui.components.NoonoSectionLabel
+import com.noono.app.ui.palette.NoonoDimens
 import com.noono.app.ui.palette.NoonoPalette
+import com.noono.app.ui.palette.NoonoType
 
 /**
  * Экран Зала Славы — заглушка для MVP-1.
@@ -33,80 +35,62 @@ import com.noono.app.ui.palette.NoonoPalette
  */
 @Composable
 fun HallOfFameScreen() {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(NoonoPalette.Background)
-            .padding(top = 16.dp),
-    ) {
-        // Заголовок
-        Text(
-            text = "⚔ Зал Славы",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = NoonoPalette.Gold,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
-        Text(
-            text = "Твои заслуги — вечны. Даже рыцарь, получивший ранение, не теряет своих доблестей.",
-            fontSize = 13.sp,
-            color = NoonoPalette.Steel.copy(alpha = 0.7f),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-        )
-
-        // Текущий ранг (заглушка)
-        Card(
-            colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+    Surface(modifier = Modifier.fillMaxSize(), color = NoonoPalette.Background) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = NoonoDimens.ScreenPadding, vertical = 16.dp),
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(24.dp),
-            ) {
-                Text(
-                    text = "🪶",
-                    fontSize = 36.sp,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "\"Initium viae\" — Начало пути",
-                    fontSize = 12.sp,
-                    color = NoonoPalette.Steel.copy(alpha = 0.6f),
-                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                )
+            NoonoLargeTitle(
+                text = "Зал Славы",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = "Твои заслуги — вечны. Рыцарь, получивший ранение, не теряет доблестей.",
+                style = NoonoType.Callout,
+                color = NoonoPalette.SteelDim,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            // Текущий ранг (заглушка)
+            NoonoCard(modifier = Modifier.fillMaxWidth()) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    NoonoSectionLabel(text = "Текущий ранг")
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Новобранец",
+                        style = NoonoType.Title,
+                        color = NoonoPalette.Ink,
+                    )
+                    Text(
+                        text = "«Initium viae» — Начало пути",
+                        style = NoonoType.Caption2,
+                        color = NoonoPalette.SteelDim,
+                    )
+                }
             }
-        }
 
-        Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(NoonoDimens.SectionSpacing))
 
-        // Пустое состояние
-        Card(
-            colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(32.dp),
-            ) {
-                Text(
-                    text = "🏅",
-                    fontSize = 40.sp,
-                )
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = "Подвиги и ордена появятся, когда начнёшь путь",
-                    fontSize = 14.sp,
-                    color = NoonoPalette.Steel,
-                    textAlign = TextAlign.Center,
-                )
+            // Пустое состояние
+            NoonoCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 24.dp),
+                ) {
+                    Text(
+                        text = "Подвиги и ордена появятся, когда начнёшь путь",
+                        style = NoonoType.Body,
+                        color = NoonoPalette.Steel,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }

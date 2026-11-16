@@ -16,14 +16,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -54,10 +53,19 @@ fun NoonoBottomBar(
 
     Surface(
         color = NoonoPalette.Surface,
-        tonalElevation = 8.dp,
+        tonalElevation = 0.dp,
         modifier = modifier
             .fillMaxWidth()
-            .height(64.dp),
+            .height(64.dp)
+            .drawBehind {
+                // Hairline-разделитель сверху — как у Apple, а не тяжёлая тень.
+                drawLine(
+                    color = NoonoPalette.HairlineStrong,
+                    start = androidx.compose.ui.geometry.Offset(0f, 0f),
+                    end = androidx.compose.ui.geometry.Offset(size.width, 0f),
+                    strokeWidth = 1f,
+                )
+            },
     ) {
         NavigationBar(
             containerColor = Color.Transparent,
@@ -87,9 +95,13 @@ fun NoonoBottomBar(
                             )
                             Text(
                                 text = item.label,
-                                fontSize = 11.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) NoonoPalette.Gold else NoonoPalette.Steel,
+                                style = com.noono.app.ui.palette.NoonoType.Caption,
+                                fontWeight = if (isSelected) {
+                                    androidx.compose.ui.text.font.FontWeight.Bold
+                                } else {
+                                    androidx.compose.ui.text.font.FontWeight.Medium
+                                },
+                                color = if (isSelected) NoonoPalette.Gold else NoonoPalette.SteelDim,
                             )
                         }
                     },

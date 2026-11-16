@@ -1,24 +1,26 @@
 package com.noono.app.ui.calendar
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.noono.app.ui.components.NoonoCard
+import com.noono.app.ui.components.NoonoLargeTitle
+import com.noono.app.ui.palette.NoonoDimens
 import com.noono.app.ui.palette.NoonoPalette
+import com.noono.app.ui.palette.NoonoType
 
 /**
  * Экран Календаря — заглушка для MVP-1.
@@ -34,51 +36,42 @@ import com.noono.app.ui.palette.NoonoPalette
  */
 @Composable
 fun CalendarScreen() {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(NoonoPalette.Background)
-            .padding(top = 16.dp),
-    ) {
-        // Заголовок
-        Text(
-            text = "📅 Календарь воина",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = NoonoPalette.Gold,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
-        Text(
-            text = "Твой путь в клетках времени",
-            fontSize = 13.sp,
-            color = NoonoPalette.Steel.copy(alpha = 0.7f),
-            modifier = Modifier.padding(bottom = 24.dp),
-        )
-
-        // Заглушка
-        Card(
-            colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+    Surface(modifier = Modifier.fillMaxSize(), color = NoonoPalette.Background) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = NoonoDimens.ScreenPadding, vertical = 16.dp),
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(32.dp),
-            ) {
-                Text(
-                    text = "📅",
-                    fontSize = 40.sp,
-                )
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = "Календарь появится вместе с твоим путём",
-                    fontSize = 14.sp,
-                    color = NoonoPalette.Steel,
-                    textAlign = TextAlign.Center,
-                )
+            NoonoLargeTitle(
+                text = "Календарь воина",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = "Твой путь в клетках времени",
+                style = NoonoType.Callout,
+                color = NoonoPalette.SteelDim,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            // Заглушка
+            NoonoCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 32.dp),
+                ) {
+                    Text(
+                        text = "Календарь появится вместе с твоим путём",
+                        style = NoonoType.Body,
+                        color = NoonoPalette.Steel,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }

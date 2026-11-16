@@ -1,6 +1,5 @@
 package com.noono.app.ui.lock
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -8,10 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -24,14 +22,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.noono.app.R
+import com.noono.app.ui.components.NoonoPrimaryButton
 import com.noono.app.ui.palette.NoonoPalette
+import com.noono.app.ui.palette.NoonoType
 import kotlinx.coroutines.launch
 
 /**
@@ -59,15 +59,24 @@ fun LockScreen(
                 .fillMaxSize()
                 .padding(horizontal = 32.dp),
         ) {
-            Text(text = "🛡", fontSize = 48.sp)
+            Icon(
+                painter = painterResource(R.drawable.ic_shield),
+                contentDescription = null,
+                tint = NoonoPalette.Gold,
+                modifier = Modifier.size(56.dp),
+            )
             Spacer(Modifier.height(16.dp))
             Text(
                 text = "Крепость закрыта",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Gold,
+                style = NoonoType.LargeTitle,
+                color = NoonoPalette.Ink,
             )
-            Spacer(Modifier.height(24.dp))
+            Text(
+                text = "Введи PIN, чтобы войти",
+                style = NoonoType.Callout,
+                color = NoonoPalette.SteelDim,
+            )
+            Spacer(Modifier.height(28.dp))
 
             OutlinedTextField(
                 value = pin,
@@ -82,13 +91,16 @@ fun LockScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                 singleLine = true,
                 isError = error,
+                textStyle = NoonoType.Headline.copy(textAlign = TextAlign.Center),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = NoonoPalette.Gold,
-                    unfocusedBorderColor = NoonoPalette.Steel.copy(alpha = 0.4f),
-                    focusedLabelColor = NoonoPalette.Gold,
+                    unfocusedBorderColor = NoonoPalette.HairlineStrong,
+                    focusedLabelColor = NoonoPalette.SteelDim,
+                    unfocusedLabelColor = NoonoPalette.SteelDim,
                     cursorColor = NoonoPalette.Gold,
-                    focusedTextColor = NoonoPalette.Steel,
-                    unfocusedTextColor = NoonoPalette.Steel,
+                    focusedTextColor = NoonoPalette.Ink,
+                    unfocusedTextColor = NoonoPalette.Ink,
+                    errorBorderColor = NoonoPalette.Burgundy,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -97,14 +109,15 @@ fun LockScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "Неверный PIN",
+                    style = NoonoType.Caption,
                     color = NoonoPalette.Burgundy,
-                    fontSize = 13.sp,
                 )
             }
 
             Spacer(Modifier.height(24.dp))
 
-            Button(
+            NoonoPrimaryButton(
+                text = "Войти",
                 onClick = {
                     scope.launch {
                         if (viewModel.verify(pin)) {
@@ -116,24 +129,14 @@ fun LockScreen(
                     }
                 },
                 enabled = pin.length >= 4,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = NoonoPalette.Gold,
-                    contentColor = androidx.compose.ui.graphics.Color(0xFF1A1A1A),
-                    disabledContainerColor = NoonoPalette.Steel.copy(alpha = 0.2f),
-                ),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-            ) {
-                Text("Войти", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Данные никуда не отправляются —\nпроверка локальная.",
-                fontSize = 12.sp,
-                color = NoonoPalette.Steel.copy(alpha = 0.6f),
+                text = "Данные никуда не отправляются — проверка локальная.",
+                style = NoonoType.Caption2,
+                color = NoonoPalette.SteelDim,
                 textAlign = TextAlign.Center,
             )
         }

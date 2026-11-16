@@ -1,6 +1,5 @@
 package com.noono.app.ui.relapse
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,22 +10,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,14 +26,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noono.app.ui.components.NoonoCard
+import com.noono.app.ui.components.NoonoChip
+import com.noono.app.ui.components.NoonoLargeTitle
+import com.noono.app.ui.components.NoonoPrimaryButton
+import com.noono.app.ui.components.NoonoSectionLabel
+import com.noono.app.ui.palette.NoonoDimens
 import com.noono.app.ui.palette.NoonoPalette
+import com.noono.app.ui.palette.NoonoType
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -90,20 +85,20 @@ fun RelapseScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = NoonoDimens.ScreenPadding, vertical = 16.dp),
         ) {
             Header(elapsedSeconds = elapsedSeconds, editMode = viewModel.isEditMode)
 
             Spacer(Modifier.height(16.dp))
             DateTimeCard(datetime = state.datetime, editMode = viewModel.isEditMode)
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(NoonoDimens.SectionSpacing))
             TagsCard(
                 tags = state.tags,
                 onToggleTag = viewModel::toggleTag,
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(NoonoDimens.SectionSpacing))
             MoodsCard(
                 moodBefore = state.moodBefore,
                 moodAfter = state.moodAfter,
@@ -111,13 +106,13 @@ fun RelapseScreen(
                 onMoodAfter = viewModel::setMoodAfter,
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(NoonoDimens.SectionSpacing))
             UrgeCard(
                 intensity = state.urgeIntensity,
                 onIntensity = viewModel::setUrgeIntensity,
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(NoonoDimens.SectionSpacing))
             FreeTextCard(
                 text = state.freeText,
                 onText = viewModel::setFreeText,
@@ -125,32 +120,18 @@ fun RelapseScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            Button(
+            NoonoPrimaryButton(
+                text = if (state.saving) "Фиксируем…" else "Зафиксировать ранение",
                 onClick = viewModel::save,
                 enabled = state.canSave && !state.saving,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = NoonoPalette.Burgundy,
-                    contentColor = NoonoPalette.Gold,
-                    disabledContainerColor = NoonoPalette.SurfaceVariant,
-                    disabledContentColor = NoonoPalette.Steel.copy(alpha = 0.4f),
-                ),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-            ) {
-                Text(
-                    text = if (state.saving) "Фиксируем…" else "⚔ Зафиксировать ранение",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = "Ничего не отнимется: Доблесть, ордена и ранг остаются при тебе. " +
                     "Стрик начнётся заново — как и у каждого рыцаря после раны.",
-                fontSize = 11.sp,
-                color = NoonoPalette.Steel.copy(alpha = 0.6f),
+                style = NoonoType.Caption2,
+                color = NoonoPalette.SteelDim,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -162,29 +143,18 @@ fun RelapseScreen(
 private fun Header(elapsedSeconds: Int, editMode: Boolean) {
     val mm = elapsedSeconds / 60
     val ss = elapsedSeconds % 60
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = if (editMode) "🩹 Карточка ранения" else "🩹 Новое ранение",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = NoonoPalette.Gold,
-        )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        NoonoLargeTitle(text = if (editMode) "Карточка ранения" else "Новое ранение")
         Text(
             text = "Разбери бой, пока память свежа. 60 секунд — достаточно.",
-            fontSize = 13.sp,
-            color = NoonoPalette.Steel,
-            textAlign = TextAlign.Center,
+            style = NoonoType.Callout,
+            color = NoonoPalette.SteelDim,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
-            text = "⏱ %d:%02d".format(mm, ss),
-            fontSize = 12.sp,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-            color = if (elapsedSeconds > 60) {
-                NoonoPalette.Steel.copy(alpha = 0.5f)
-            } else {
-                NoonoPalette.Steel
-            },
+            text = "%d:%02d".format(mm, ss),
+            style = NoonoType.Mono,
+            color = if (elapsedSeconds > 60) NoonoPalette.SteelDim else NoonoPalette.Steel,
         )
     }
 }
@@ -197,24 +167,13 @@ private fun DateTimeCard(datetime: Long, editMode: Boolean) {
     val formatted = remember(datetime) {
         Instant.ofEpochMilli(datetime).atZone(ZoneId.systemDefault()).format(formatter)
     }
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = if (editMode) "Когда было ранение" else "Когда",
-                fontSize = 12.sp,
-                color = NoonoPalette.Steel.copy(alpha = 0.7f),
-            )
-            Text(
-                text = formatted,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Gold,
-            )
-        }
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        NoonoSectionLabel(text = if (editMode) "Когда было ранение" else "Когда")
+        Text(
+            text = formatted,
+            style = NoonoType.Title,
+            color = NoonoPalette.Ink,
+        )
     }
 }
 
@@ -235,87 +194,56 @@ private fun TagsCard(
     }
     var customTag by remember { mutableStateOf("") }
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Что предшествовало? (A — триггеры)",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Steel,
-            )
-            Spacer(Modifier.height(8.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                preset.forEach { tag ->
-                    TagChip(
-                        label = tag,
-                        selected = tag in tags,
-                        onClick = { onToggleTag(tag) },
-                    )
-                }
-                // Свой тег сразу добавляется как выбранный.
-                if (customTag.isNotBlank()) {
-                    TagChip(
-                        label = customTag.trim().lowercase(),
-                        selected = true,
-                        onClick = { customTag = "" },
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = customTag,
-                    onValueChange = { customTag = it.take(24) },
-                    placeholder = { Text("свой триггер…", fontSize = 13.sp) },
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = NoonoPalette.Gold,
-                        unfocusedBorderColor = NoonoPalette.Steel.copy(alpha = 0.4f),
-                        focusedTextColor = NoonoPalette.Gold,
-                        unfocusedTextColor = NoonoPalette.Steel,
-                    ),
-                    modifier = Modifier.weight(1f),
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "Что предшествовало?",
+            style = NoonoType.Headline,
+            color = NoonoPalette.Ink,
+        )
+        NoonoSectionLabel(text = "A — триггеры", modifier = Modifier.padding(bottom = 10.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            preset.forEach { tag ->
+                NoonoChip(
+                    label = tag,
+                    selected = tag in tags,
+                    onClick = { onToggleTag(tag) },
                 )
-                TextButton(
-                    onClick = {
-                        onToggleTag(customTag)
-                        customTag = ""
-                    },
-                    enabled = customTag.isNotBlank(),
-                ) {
-                    Text("+", color = NoonoPalette.Gold, fontSize = 18.sp)
-                }
             }
+            // Свой тег сразу добавляется как выбранный.
+            if (customTag.isNotBlank()) {
+                NoonoChip(
+                    label = customTag.trim().lowercase(),
+                    selected = true,
+                    onClick = { customTag = "" },
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = customTag,
+                onValueChange = { customTag = it.take(24) },
+                placeholder = { Text("свой триггер…", style = NoonoType.Callout) },
+                singleLine = true,
+                textStyle = NoonoType.Callout,
+                colors = fieldColors(),
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.padding(start = 8.dp))
+            NoonoChip(
+                label = "+",
+                selected = false,
+                onClick = {
+                    onToggleTag(customTag)
+                    customTag = ""
+                },
+            )
         }
     }
 }
 
-@Composable
-private fun TagChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label, fontSize = 12.sp) },
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = NoonoPalette.SurfaceVariant,
-            labelColor = NoonoPalette.Steel,
-            selectedContainerColor = NoonoPalette.Burgundy.copy(alpha = 0.5f),
-            selectedLabelColor = NoonoPalette.Gold,
-        ),
-        border = BorderStroke(
-            1.dp,
-            if (selected) NoonoPalette.Burgundy else NoonoPalette.Steel.copy(alpha = 0.2f),
-        ),
-    )
-}
-
-/** Настроение до/после (C): две строки по 5 градаций. */
 @Composable
 private fun MoodsCard(
     moodBefore: Int?,
@@ -323,30 +251,22 @@ private fun MoodsCard(
     onMoodBefore: (Int?) -> Unit,
     onMoodAfter: (Int?) -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Настроение (C — последствия)",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Steel,
-            )
-            Spacer(Modifier.height(8.dp))
-            MoodRow(label = "До", value = moodBefore, onSelect = onMoodBefore)
-            Spacer(Modifier.height(6.dp))
-            MoodRow(label = "После", value = moodAfter, onSelect = onMoodAfter)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "«После» обычно ниже — это данные о мозге, а не о тебе.",
-                fontSize = 11.sp,
-                fontStyle = FontStyle.Italic,
-                color = NoonoPalette.Steel.copy(alpha = 0.6f),
-            )
-        }
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "Настроение",
+            style = NoonoType.Headline,
+            color = NoonoPalette.Ink,
+        )
+        NoonoSectionLabel(text = "C — последствия", modifier = Modifier.padding(bottom = 10.dp))
+        MoodRow(label = "До", value = moodBefore, onSelect = onMoodBefore)
+        Spacer(Modifier.height(6.dp))
+        MoodRow(label = "После", value = moodAfter, onSelect = onMoodAfter)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = "«После» обычно ниже — это данные о мозге, а не о тебе.",
+            style = NoonoType.Caption2,
+            color = NoonoPalette.SteelDim,
+        )
     }
 }
 
@@ -359,25 +279,19 @@ private fun MoodRow(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = label,
-            fontSize = 13.sp,
+            style = NoonoType.Callout,
             color = NoonoPalette.Steel,
             modifier = Modifier.padding(end = 12.dp),
         )
         repeat(5) { index ->
             val v = index + 1
-            val selected = value == v
-            FilterChip(
-                selected = selected,
-                onClick = { onSelect(if (selected) null else v) },
-                label = { Text("$v", fontSize = 13.sp) },
-                colors = FilterChipDefaults.filterChipColors(
-                    containerColor = NoonoPalette.SurfaceVariant,
-                    labelColor = NoonoPalette.Steel,
-                    selectedContainerColor = NoonoPalette.DeepBlue.copy(alpha = 0.6f),
-                    selectedLabelColor = NoonoPalette.Gold,
-                ),
+            NoonoChip(
+                label = "$v",
+                selected = value == v,
+                onClick = { onSelect(if (value == v) null else v) },
+                selectedColor = NoonoPalette.Steel,
             )
-            if (v < 5) Spacer(Modifier.width(6.dp))
+            if (v < 5) Spacer(Modifier.padding(end = 6.dp))
         }
     }
 }
@@ -388,41 +302,37 @@ private fun UrgeCard(
     intensity: Int,
     onIntensity: (Int) -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = "Сила тяги",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = NoonoPalette.Steel,
-                )
-                Text(
-                    text = "$intensity / 10",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = NoonoPalette.Gold,
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                )
-            }
-            Slider(
-                value = intensity.toFloat(),
-                onValueChange = { onIntensity(it.roundToInt()) },
-                valueRange = 1f..10f,
-                steps = 8,
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = "Сила тяги",
+                style = NoonoType.Headline,
+                color = NoonoPalette.Ink,
             )
-            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Text("слабая", fontSize = 11.sp, color = NoonoPalette.Steel.copy(alpha = 0.6f))
-                Text("пиковая", fontSize = 11.sp, color = NoonoPalette.Steel.copy(alpha = 0.6f))
-            }
+            Text(
+                text = "$intensity / 10",
+                style = NoonoType.Mono,
+                color = NoonoPalette.Gold,
+            )
+        }
+        Slider(
+            value = intensity.toFloat(),
+            onValueChange = { onIntensity(it.roundToInt()) },
+            valueRange = 1f..10f,
+            steps = 8,
+            colors = SliderDefaults.colors(
+                thumbColor = NoonoPalette.Gold,
+                activeTrackColor = NoonoPalette.Gold,
+                inactiveTrackColor = NoonoPalette.SurfaceVariant,
+            ),
+        )
+        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Text("слабая", style = NoonoType.Caption2, color = NoonoPalette.SteelDim)
+            Text("пиковая", style = NoonoType.Caption2, color = NoonoPalette.SteelDim)
         }
     }
 }
@@ -433,37 +343,37 @@ private fun FreeTextCard(
     text: String,
     onText: (String) -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "О чём думал? (B — мысль)",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Steel,
-            )
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                value = text,
-                onValueChange = { onText(it.take(500)) },
-                placeholder = {
-                    Text(
-                        "«Работа достала, решил отключить голову…»",
-                        fontSize = 13.sp,
-                    )
-                },
-                minLines = 3,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = NoonoPalette.Gold,
-                    unfocusedBorderColor = NoonoPalette.Steel.copy(alpha = 0.4f),
-                    focusedTextColor = NoonoPalette.Gold,
-                    unfocusedTextColor = NoonoPalette.Steel,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "О чём думал?",
+            style = NoonoType.Headline,
+            color = NoonoPalette.Ink,
+        )
+        NoonoSectionLabel(text = "B — мысль", modifier = Modifier.padding(bottom = 10.dp))
+        OutlinedTextField(
+            value = text,
+            onValueChange = { onText(it.take(500)) },
+            placeholder = {
+                Text(
+                    "«Работа достала, решил отключить голову…»",
+                    style = NoonoType.Callout,
+                )
+            },
+            minLines = 3,
+            textStyle = NoonoType.Body,
+            colors = fieldColors(),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
+
+@Composable
+private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = NoonoPalette.Gold,
+    unfocusedBorderColor = NoonoPalette.HairlineStrong,
+    focusedTextColor = NoonoPalette.Ink,
+    unfocusedTextColor = NoonoPalette.Ink,
+    focusedPlaceholderColor = NoonoPalette.SteelDim,
+    unfocusedPlaceholderColor = NoonoPalette.SteelDim,
+    cursorColor = NoonoPalette.Gold,
+)
