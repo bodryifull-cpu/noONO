@@ -1,0 +1,53 @@
+<resources>
+    <string name="app_name">noONO</string>
+
+    <!-- Канал уведомлений блокировщика -->
+    <string name="notif_channel_blocker">Блокировщик активен</string>
+    <string name="notif_channel_blocker_desc">Постоянное уведомление, пока работает локальный VPN-дозор.</string>
+
+    <!-- Уведомление: блокировщик запущен -->
+    <string name="notif_blocker_running_title">Дозор активен — твой щит на страже</string>
+    <string name="notif_blocker_running_text">Заблокировано доменов сегодня: %1$d</string>
+
+    <!-- Уведомление: блокировщик на паузе -->
+    <string name="notif_blocker_paused_title">Пауза</string>
+    <string name="notif_blocker_paused_text">Щит опущен до %1$s. Возвращайся, рыцарь.</string>
+
+    <!-- Онбординг -->
+    <string name="onboarding_title_science">Твой щит — наука</string>
+    <string name="onboarding_title_privacy">Ничего не покидает это устройство</string>
+    <string name="onboarding_title_start">Выбери дату начала</string>
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_start">Начать путь</string>
+    <string name="onboarding_consent">Я устанавливаю на СВОЁ устройство для самоконтроля</string>
+    <string name="onboarding_disguise">Режим маскировки («Заметки»)</string>
+
+    <!-- Главный экран -->
+    <string name="home_phase_1">Восстановление: Фаза 1</string>
+    <string name="home_phase_2">Восстановление: Фаза 2</string>
+    <string name="home_phase_3">Восстановление: Фаза 3</string>
+    <string name="home_sos">SOS</string>
+    <string name="home_valour_today">Доблесть сегодня</string>
+    <string name="home_best_streak">Лучший стрик</string>
+    <string name="home_clean_days">Чистых дней</string>
+    <string name="home_relapses">Срывов</string>
+    <string name="home_blocker_asleep">Дозор спит</string>
+    <string name="home_blocker_awake">Дозор активен</string>
+    <string name="home_raise_shield">Поднять щит</string>
+    <string name="home_lower_shield">Опустить щит</string>
+
+    <!-- Зал славы -->
+    <string name="hall_of_fame_title">Зал Славы</string>
+    <string name="hall_of_fame_empty">Подвиги и ордена появятся, когда начнёшь путь</string>
+
+    <!-- Календарь -->
+    <string name="calendar_title">Календарь воина</string>
+    <string name="calendar_empty">Календарь появится вместе с твоим путём</string>
+
+    <!-- Навигация -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_blocker">Блокировщик</string>
+    <string name="nav_calendar">Календарь</string>
+    <string name="nav_hall_of_fame">Зал славы</string>
+</resources>

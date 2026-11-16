@@ -1,0 +1,70 @@
+# noONO — встроенный блэклист «для взрослых»
+# Формат:
+#   domain.com              — точное совпадение
+#   *.domain.com            — домен и все его поддомены
+#   @allow trusted.com      — whitelist (никогда не блокируется)
+#   # комментарий
+#
+# Источники: StevenBlack/unified-hosts, OISD, NoTrack (только категория adult).
+# Это ДЕМО-СПИСОК для proof-of-concept. Перед публикацией в RuStore замените
+# на полноценный, профильтрованный по категории adult, и подпишите контрольную
+# сумму для анти-подмены.
+
+# === Категория: adult (демо, ~30 доменов) ===
+*.pornhub.com
+*.xvideos.com
+*.xnxx.com
+*.redtube.com
+*.youporn.com
+*.brazzers.com
+*.onlyfans.com
+*.chaturbate.com
+*.stripchat.com
+*.livejasmin.com
+*.bongacams.com
+*.adultfriendfinder.com
+*.ashley-madison.com
+*.xhamster.com
+*.xhamster.one
+*.beeg.com
+*.tnaflix.com
+*.motherless.com
+*.spankbang.com
+*.hentai-foundry.com
+*.e-hentai.org
+*.nhentai.net
+*.hanime.tv
+*.muchohentai.com
+*.fakku.net
+*.daftsex.com
+*.hqporner.com
+*.porn.com
+*.tube8.com
+*.youjizz.com
+*.extremetube.com
+*.kink.com
+*.jerkmate.net
+*.flirt4free.com
+*.imlive.com
+*.camsoda.com
+*.myfreecams.com
+
+# === Категория: dating (демо) ===
+*.tinder.com
+*.bumble.com
+*.badoo.com
+
+# === Категория: hookups (демо) ===
+*.grindr.com
+*.scruff.com
+
+# === Whitelist (НИКОГДА не блокировать) ===
+# Без них некоторые заблокированные сайты не смогут подгрузить CDN/шрифты.
+@allow cloudflare.com
+@allow cloudfront.net
+@allow googleapis.com
+@allow gstatic.com
+@allow jsdelivr.net
+@allow unpkg.com
+@allow github.com
+@allow githubusercontent.com

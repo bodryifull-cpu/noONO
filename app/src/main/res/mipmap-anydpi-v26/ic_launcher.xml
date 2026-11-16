@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Adaptive icon (Android 8.0+, наш minSdk = 26 — adaptive-only достаточно,
+    PNG-фолбэки не нужны).
+
+    Слои:
+      background — сплошной тёмно-графитовый (наша основная палитра).
+      foreground — геральдический щит, отцентрированный в "safe zone"
+                   (внутренние 66dp из 108dp общей площади).
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>

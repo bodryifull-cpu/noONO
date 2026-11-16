@@ -1,0 +1,10 @@
+<resources>
+    <color name="noono_background">#0E1014</color>
+    <color name="noono_surface">#181B22</color>
+    <color name="noono_gold">#D4AF37</color>
+    <color name="noono_bronze">#8C6A3F</color>
+    <color name="noono_burgundy">#6B1F2A</color>
+    <color name="noono_steel">#9AA3B2</color>
+    <color name="noono_deep_blue">#1A237E</color>
+    <color name="noono_success">#4CAF50</color>
+</resources>

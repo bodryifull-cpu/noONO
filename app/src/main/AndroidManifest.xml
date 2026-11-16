@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  noONO — приватный трекер отказа + локальный VPN-блокировщик.
+
+  PRIVACY-FIRST — честная версия:
+  ─────────────────────────────────
+  • INTERNET объявлен на уровне приложения. Без него VpnService не сможет
+    форвардить DNS-запросы на upstream (1.1.1.1:53). Android НЕ поддерживает
+    per-component permissions для системных разрешений вроде INTERNET — это
+    ограничение платформы, не наш выбор.
+  • Privacy-first гарантии обеспечиваются КОДОМ, а не манифестом:
+      – никаких аналитических SDK (Firebase, Crashlytics, Amplitude);
+      – никаких HTTP-клиентов кроме BlockerVpnService (DatagramSocket → 1.1.1.1);
+      – всё пользовательское хранилище — Room, шифруется SQLCipher (TODO v0.2);
+      – dataExtractionRules запрещает cloud-backup и device-transfer;
+      – exported="false" на сервисе и DataStore;
+      – ConsentRepository требует явное согласие перед запуском VPN.
+
+  Это стандартный подход для всех VPN-блокировщиков на Android
+  (AdGuard, Blokada, RethinkDNS — все объявляют INTERNET глобально).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        INTERNET — глобально. Используется ТОЛЬКО BlockerVpnService для
+        форварда DNS на upstream (1.1.1.1, 8.8.8.8). Прямых HTTP-вызовов
+        из кода приложения нет — проверяется code review.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!--
+        BIND_VPN_SERVICE — системное разрешение. Требуется для VpnService.prepare().
+    -->
+    <uses-permission android:name="android.permission.BIND_VPN_SERVICE" />
+
+    <!--
+        POST_NOTIFICATIONS — Android 13+. Уведомление «блокировщик активен».
+        Отказ пользователя не ломает VPN, просто не будет значка в шторке.
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+        FOREGROUND_SERVICE — базовое.
+        FOREGROUND_SERVICE_SPECIAL_USE — Android 14+: «локальный блокировщик
+        сайтов для взрослых» не входит в стандартные категории, поэтому
+        specialUse + свойство PROPERTY_SPECIAL_USE_F1_SUBTYPE (см. ниже
+        в <service>) для модераторов RuStore.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!--
+        WAKE_LOCK — чтобы цикл чтения VPN-пакетов не засыпал на Android 12+
+        при оптимизации батареи. VpnService сам по себе wake-lock не даёт.
+    -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!--
+        Биометрия для входа в приложение (опционально).
+        USE_BIOMETRIC требует минимум Android 9 (API 28); minSdk у нас 26,
+        но BiometricPrompt сам запросит PIN при отсутствии биометрии.
+    -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!--
+        ACCESS_NETWORK_STATE — нужен VpnConflictDetector для определения
+        активного чужого VPN через ConnectivityManager.getAllNetworks().
+        Без этого — SecurityException при первом же клике «Поднять щит».
+    -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:name=".NoonoApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Noono"
+        tools:targetApi="34">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Noono">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            BlockerVpnService — ядро блокировщика.
+            android:permission="android.permission.BIND_VPN_SERVICE" — только
+            системный код может bind-ить (это гарантирует prepare()).
+            android:exported="false" — никто извне не запустит.
+            foregroundServiceType="specialUse" — Android 14+ требует декларации.
+        -->
+        <service
+            android:name=".vpn.BlockerVpnService"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_F1_SUBTYPE"
+                android:value="local_adult_content_blocker_self_control" />
+
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
+    </application>
+
+</manifest>

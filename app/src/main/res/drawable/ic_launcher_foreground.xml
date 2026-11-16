@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Передний план лаунчер-иконки: геральдический щит с мечом.
+    Размер 108x108dp, видимая часть — центральные 66dp (safe zone).
+    Используем палитру: золото (#D4AF37) и бронзу (#8C6A3F).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Щит (тёмно-золотая обводка, бронзовая заливка) -->
+    <path
+        android:fillColor="#8C6A3F"
+        android:pathData="M54,18 L84,30 L84,54 C84,72 71,86 54,92 C37,86 24,72 24,54 L24,30 Z" />
+
+    <!-- Золотая окантовка щита -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M54,21 L81,32 L81,54 C81,70 69,83 54,89 C39,83 27,70 27,54 L27,32 Z M54,25 L30,34 L30,54 C30,68 41,79 54,85 C67,79 78,68 78,54 L78,34 Z" />
+
+    <!-- Меч (вертикально, по центру щита) -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M53,32 L55,32 L55,66 L60,72 L60,74 L48,74 L48,72 L53,66 Z" />
+
+    <!-- Гарда меча (горизонтальная перекладина) -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M46,66 L62,66 L62,68 L46,68 Z" />
+
+    <!-- Навершие меча (маленький шарик сверху) -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M54,30 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+</vector>

@@ -1,0 +1,19 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Android Studio / IDEA
+.idea/
+*.iml
+.kotlin/
+
+# Local config (секреты, пути к SDK)
+local.properties
+
+# Gigacode (локальный инструмент)
+.gigacode/
+
+# OS
+.DS_Store
+Thumbs.db
