@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Передний план лаунчер-иконки: геральдический щит с мечом.
-    Размер 108x108dp, видимая часть — центральные 66dp (safe zone).
-    Используем палитру: золото (#D4AF37) и бронзу (#8C6A3F).
+    Передний план лаунчер-иконки: стальной щит с гравировкой.
+    Стиль «боевая сталь»: кованый графит, кромка-блик, гербовое золото
+    только тонкой каймой и клеймом-ромбом (см. NoonoHeraldicDivider).
+
+    Металл имитируется двумя тонами: светлая левая фасетка (свет сверху-слева),
+    тёмная правая. Размер 108x108dp, safe zone — центральные 66dp.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -10,28 +13,46 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Щит (тёмно-золотая обводка, бронзовая заливка) -->
+    <!-- База щита: тёмная сталь -->
     <path
-        android:fillColor="#8C6A3F"
-        android:pathData="M54,18 L84,30 L84,54 C84,72 71,86 54,92 C37,86 24,72 24,54 L24,30 Z" />
+        android:fillColor="#1E232B"
+        android:pathData="M54,22 L80,32.5 L80,55 C80,70.5 69,83 54,88 C39,83 28,70.5 28,55 L28,32.5 Z" />
 
-    <!-- Золотая окантовка щита -->
+    <!-- Светлая фасетка слева: металл читается контрастом тонов -->
     <path
-        android:fillColor="#D4AF37"
-        android:pathData="M54,21 L81,32 L81,54 C81,70 69,83 54,89 C39,83 27,70 27,54 L27,32 Z M54,25 L30,34 L30,54 C30,68 41,79 54,85 C67,79 78,68 78,54 L78,34 Z" />
+        android:fillColor="#2C333D"
+        android:pathData="M54,22 L28,32.5 L28,55 C28,70.5 39,83 54,88 Z" />
 
-    <!-- Меч (вертикально, по центру щита) -->
+    <!-- Кромка щита: свет падает на верхнюю кромку лат -->
     <path
-        android:fillColor="#D4AF37"
-        android:pathData="M53,32 L55,32 L55,66 L60,72 L60,74 L48,74 L48,72 L53,66 Z" />
+        android:strokeColor="#A8B0BC"
+        android:strokeWidth="1.5"
+        android:fillColor="#00000000"
+        android:pathData="M54,22 L80,32.5 L80,55 C80,70.5 69,83 54,88 C39,83 28,70.5 28,55 L28,32.5 Z" />
 
-    <!-- Гарда меча (горизонтальная перекладина) -->
+    <!-- Гравированная золотая кайма -->
     <path
-        android:fillColor="#D4AF37"
-        android:pathData="M46,66 L62,66 L62,68 L46,68 Z" />
+        android:strokeColor="#C2A24F"
+        android:strokeWidth="1"
+        android:fillColor="#00000000"
+        android:pathData="M54,28 L75,37 L75,55 C75,67.5 66,78 54,82.5 C42,78 33,67.5 33,55 L33,37 Z" />
 
-    <!-- Навершие меча (маленький шарик сверху) -->
+    <!-- Гравировка: вертикальная линия-клинок до клейма и после -->
     <path
-        android:fillColor="#D4AF37"
-        android:pathData="M54,30 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+        android:strokeColor="#A8B0BC"
+        android:strokeWidth="0.75"
+        android:strokeAlpha="0.7"
+        android:fillColor="#00000000"
+        android:pathData="M54,29.5 L54,46.5" />
+    <path
+        android:strokeColor="#A8B0BC"
+        android:strokeWidth="0.75"
+        android:strokeAlpha="0.7"
+        android:fillColor="#00000000"
+        android:pathData="M54,63.5 L54,80.5" />
+
+    <!-- Клеймо-ромб: геральдическая лозендж -->
+    <path
+        android:fillColor="#C2A24F"
+        android:pathData="M54,49.5 L57.5,55 L54,60.5 L50.5,55 Z" />
 </vector>

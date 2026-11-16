@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Monochrome-слой adaptive icon (Android 13+, themed icons):
+    строгий одноцветный силуэт — щит + клеймо-ромб.
+    Силуэт должен читаться как знак: без мелкой гравировки и каёмок.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,22 L80,32.5 L80,55 C80,70.5 69,83 54,88 C39,83 28,70.5 28,55 L28,32.5 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,49.5 L57.5,55 L54,60.5 L50.5,55 Z"
+        android:strokeColor="#090A0C"
+        android:strokeWidth="1" />
+</vector>

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Фон лаунчер-иконки: сплошной графит в стиле приложения.
-    Можно было бы сделать градиент, но для MVP — flat color стабильнее
-    (adaptive-icon рендерится на разных устройствах по-разному, и плоский
-    фон везде выглядит одинаково).
+    Фон лаунчер-иконки: сажа #090A0C — основа темы «боевая сталь».
+    Flat color стабильнее градиента на adaptive-icon рендерах разных лаунчеров.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -11,6 +9,6 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#0E1014"
+        android:fillColor="#090A0C"
         android:pathData="M0,0h108v108h-108z" />
 </vector>
