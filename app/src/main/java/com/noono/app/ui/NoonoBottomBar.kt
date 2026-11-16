@@ -1,9 +1,8 @@
 package com.noono.app.ui
 
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -83,15 +82,13 @@ fun NoonoBottomBar(
                 val isSelected = currentRoute == item.route
                 NavigationBarItem(
                     icon = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 8.dp),
-                        ) {
+                        // Стандартная раскладка таба: иконка над подписью —
+                        // подписи не режутся и не переносятся.
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(
                                 imageVector = item.icon,
                                 contentDescription = item.label,
-                                tint = if (isSelected) NoonoPalette.Gold else NoonoPalette.Steel,
-                                modifier = Modifier.padding(end = 4.dp),
+                                tint = if (isSelected) NoonoPalette.Gold else NoonoPalette.SteelDim,
                             )
                             Text(
                                 text = item.label,
@@ -101,6 +98,8 @@ fun NoonoBottomBar(
                                 } else {
                                     androidx.compose.ui.text.font.FontWeight.Medium
                                 },
+                                maxLines = 1,
+                                softWrap = false,
                                 color = if (isSelected) NoonoPalette.Gold else NoonoPalette.SteelDim,
                             )
                         }
@@ -142,8 +141,8 @@ private data class BottomNavItem(
         )
         val Blocker = BottomNavItem(
             route = NavDestinations.BLOCKER,
-            label = "Блокировщик",
-            // Lock вместо Settings: шестерёнка путала с экраном настроек
+            // Коротко: в ряд с иконкой длинное слово не влезает. «Щит» = тот же смысл.
+            label = "Щит",
             icon = Icons.Default.Lock,
         )
         val Calendar = BottomNavItem(

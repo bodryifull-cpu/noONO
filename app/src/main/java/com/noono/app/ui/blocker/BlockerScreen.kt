@@ -5,18 +5,21 @@ import android.content.Intent
 import android.net.VpnService
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,26 +27,29 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.noono.app.ui.components.NoonoCard
+import com.noono.app.ui.components.NoonoHeraldicDivider
+import com.noono.app.ui.components.NoonoLargeTitle
+import com.noono.app.ui.components.NoonoPrimaryButton
+import com.noono.app.ui.components.NoonoSecondaryButton
+import com.noono.app.ui.components.NoonoSectionLabel
+import com.noono.app.ui.palette.NoonoDimens
 import com.noono.app.ui.palette.NoonoPalette
+import com.noono.app.ui.palette.NoonoType
 import com.noono.app.vpn.VpnController
 import kotlinx.coroutines.launch
 
 /**
- * Минимальный экран «Блокировщик» — proof-of-concept UI.
+ * Экран «Стража» — локальный VPN-блокировщик.
  *
  * Тон: рыцарский, анти-стыд, без морализаторства.
- * Цвета: тёмная тема по умолчанию + сталь + бронза.
- *
- * Полный набор экранов (онбординг, главный, календарь, дневник, зал славы,
- * настройки) реализуется отдельными Composable в v1.0. Здесь — только
- * стенд для проверки VPN-прототипа.
+ * Дизайн: кованое железо + гербовое золото (см. NoonoComponents).
  */
 @Composable
 fun BlockerScreen(viewModel: BlockerViewModel = hiltViewModel()) {
@@ -92,24 +98,20 @@ fun BlockerScreen(viewModel: BlockerViewModel = hiltViewModel()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = NoonoDimens.ScreenPadding, vertical = 16.dp),
         ) {
             // Заголовок («Стража», чтобы не путать с ежедневным подвигом
             // «Дозор разума» = разбор срыва по ABC)
-            Text(
-                text = "Стража",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Gold,
-            )
+            NoonoLargeTitle(text = "Стража")
             Text(
                 text = "Локальный блокировщик. Без регистрации. Твои записи не покидают устройство.",
-                fontSize = 14.sp,
-                color = NoonoPalette.Steel,
+                style = NoonoType.Callout,
+                color = NoonoPalette.SteelDim,
             )
-
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
+            NoonoHeraldicDivider()
+            Spacer(Modifier.height(16.dp))
 
             // Статус-карточка
             StatusCard(
@@ -119,44 +121,36 @@ fun BlockerScreen(viewModel: BlockerViewModel = hiltViewModel()) {
 
             // Чекбокс согласия (если ещё не дано)
             if (state.needsConsent) {
+                Spacer(Modifier.height(NoonoDimens.SectionSpacing))
                 ConsentCard()
             }
 
             // Сообщения об ошибках
-            state.error?.let { ErrorCard(it) }
+            state.error?.let {
+                Spacer(Modifier.height(NoonoDimens.SectionSpacing))
+                ErrorCard(it)
+            }
+
+            Spacer(Modifier.height(20.dp))
 
             // Кнопки
             if (!state.running) {
-                Button(
+                NoonoPrimaryButton(
+                    text = when {
+                        state.needsConsent -> "Я устанавливаю на своё устройство для самоконтроля"
+                        state.isStarting -> "Запрашиваю разрешение…"
+                        else -> "Поднять щит"
+                    },
                     onClick = onRaiseShield,
                     enabled = !state.isStarting,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = NoonoPalette.Bronze,
-                        contentColor = Color.White,
-                    ),
-                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        when {
-                            state.needsConsent -> "Я устанавливаю на своё устройство для самоконтроля"
-                            state.isStarting  -> "Запрашиваю разрешение…"
-                            else              -> "Поднять щит"
-                        }
-                    )
-                }
+                )
             } else {
-                Button(
+                NoonoSecondaryButton(
+                    text = "Опустить щит",
                     onClick = { viewModel.stopBlocker() },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = NoonoPalette.Burgundy,
-                        contentColor = Color.White,
-                    ),
-                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Опустить щит")
-                }
+                )
             }
         }
     }
@@ -164,82 +158,91 @@ fun BlockerScreen(viewModel: BlockerViewModel = hiltViewModel()) {
 
 @Composable
 private fun StatusCard(running: Boolean, blockedCount: Int) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(20.dp)) {
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Text(
                 text = if (running) "Дозор активен" else "Дозор спит",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = if (running) NoonoPalette.Gold else NoonoPalette.Steel,
+                style = NoonoType.Title,
+                color = if (running) NoonoPalette.Gold else NoonoPalette.Ink,
             )
-            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (running) NoonoPalette.Success else NoonoPalette.SteelDim,
+                        ),
+                )
+                Spacer(Modifier.size(6.dp))
+                Text(
+                    text = if (running) "щит поднят" else "щит опущен",
+                    style = NoonoType.Caption2,
+                    color = if (running) NoonoPalette.Success else NoonoPalette.SteelDim,
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            NoonoSectionLabel(text = "Заблокировано доменов")
+            Spacer(Modifier.size(8.dp))
             Text(
-                text = "Заблокировано доменов: $blockedCount",
-                fontSize = 14.sp,
-                color = NoonoPalette.Steel,
-            )
-            // Честно: блокировка локальная, но остальные DNS-запросы
-            // уходят выбранному резолверу — как у любого DNS-блокировщика.
-            Text(
-                text = "Блэклист на устройстве; заблокированные домены никуда не уходят. " +
-                    "Остальные DNS-запросы получает резолвер 1.1.1.1 (Cloudflare).",
-                fontSize = 12.sp,
-                color = NoonoPalette.Steel,
+                text = "$blockedCount",
+                style = NoonoType.Mono,
+                color = NoonoPalette.Gold,
             )
         }
+        Spacer(Modifier.height(6.dp))
+        // Честно: блокировка локальная, но остальные DNS-запросы
+        // уходят выбранному резолверу — как у любого DNS-блокировщика.
+        Text(
+            text = "Блэклист на устройстве; заблокированные домены никуда не уходят. " +
+                "Остальные DNS-запросы получает резолвер 1.1.1.1 (Cloudflare).",
+            style = NoonoType.Caption2,
+            color = NoonoPalette.SteelDim,
+        )
     }
 }
 
 @Composable
 private fun ConsentCard() {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.SurfaceVariant),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(20.dp)) {
-            Text(
-                text = "Согласие на самоконтроль",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = NoonoPalette.Gold,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "Я устанавливаю это приложение на СВОЁ устройство для самоконтроля. " +
-                        "Я понимаю, что блокировщик трафика — потенциально чувствительный " +
-                        "функционал и используется мной добровольно.",
-                fontSize = 13.sp,
-                color = NoonoPalette.Steel,
-            )
-        }
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "Согласие на самоконтроль",
+            style = NoonoType.Headline,
+            color = NoonoPalette.Ink,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = "Я устанавливаю это приложение на СВОЁ устройство для самоконтроля. " +
+                "Я понимаю, что блокировщик трафика — потенциально чувствительный " +
+                "функционал и используется мной добровольно.",
+            style = NoonoType.Callout,
+            color = NoonoPalette.Steel,
+        )
     }
 }
 
 @Composable
 private fun ErrorCard(reason: VpnController.Reason) {
     val msg = when (reason) {
-        VpnController.Reason.CONSENT_MISSING   -> "Сначала подтвердите согласие на самоконтроль."
-        VpnController.Reason.VPN_CONFLICT      -> "Другой VPN уже активен. Отключите его или дождитесь риск-окна."
+        VpnController.Reason.CONSENT_MISSING -> "Сначала подтвердите согласие на самоконтроль."
+        VpnController.Reason.VPN_CONFLICT -> "Другой VPN уже активен. Отключите его или дождитесь риск-окна."
         VpnController.Reason.PERMISSION_DENIED -> "Системное разрешение на VPN отклонено."
-        VpnController.Reason.INTERNAL          -> "Внутренняя ошибка. Попробуйте ещё раз."
+        VpnController.Reason.INTERNAL -> "Внутренняя ошибка. Попробуйте ещё раз."
     }
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Burgundy),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth(),
+    // Ошибка — не «карточка-окно», а высеченное предупреждение на клинке.
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(NoonoPalette.Burgundy.copy(alpha = 0.25f))
+            .padding(14.dp),
     ) {
-        Text(
-            text = msg,
-            color = Color.White,
-            modifier = Modifier.padding(16.dp),
-            fontSize = 13.sp,
-        )
+        Text(text = msg, style = NoonoType.Callout, color = NoonoPalette.Ink)
     }
 }
-
-// NoonoPalette импортируется из ui.palette.NoonoPalette
