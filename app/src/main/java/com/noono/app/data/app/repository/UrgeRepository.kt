@@ -15,6 +15,15 @@ import kotlinx.coroutines.flow.Flow
  *  - автоматически начисляется Доблесть (REPELLED_ASSAULT) если coped=true;
  *  - автоматически создаётся Relapse если coped=false.
  */
+/**
+ * Результат фиксации тяги через [UrgeRepository.record].
+ *
+ * @property urgeId id записи тяги (всегда).
+ * @property relapseId id созданной карточки срыва — только если не справился
+ *           (дозаполнение КПТ открывается по нему).
+ */
+data class UrgeRecord(val urgeId: Long, val relapseId: Long? = null)
+
 @Singleton
 class UrgeRepository @Inject constructor(
     private val urgeDao: UrgeDao,
@@ -27,6 +36,8 @@ class UrgeRepository @Inject constructor(
      * Зафиксировать тягу.
      *
      * @param coped справился (true) или сорвался (false).
+     * @return id записи тяги и (если был срыв) id созданной карточки срыва —
+     *         UI открывает её в режиме дозаполнения (КПТ).
      */
     suspend fun record(
         datetime: Long,
@@ -34,7 +45,7 @@ class UrgeRepository @Inject constructor(
         usedSos: Boolean = false,
         durationSeconds: Int? = null,
         triggerWord: String? = null,
-    ): Long {
+    ): UrgeRecord {
         val dayId = LocalDate.fromEpoch(datetime)
         // FK urges.day_id → days.date: день должен существовать до вставки.
         dayRepository.getOrCreate(dayId)
@@ -48,14 +59,15 @@ class UrgeRepository @Inject constructor(
         )
         val id = urgeDao.insert(urge)
 
-        if (coped) {
+        return if (coped) {
             // Подвиг «Отражённый натиск» + Доблесть
             valourRepository.onUrgeWon(dayId)
             dayRepository.markUrgeWon(dayId)
+            UrgeRecord(urgeId = id)
         } else {
             // Срыв → создаём Relapse без тегов и автоматически помечаем день
             // как RELAPSE. Пользователь потом может открыть карточку и дозаполнить.
-            relapseRepository.insert(
+            val relapseId = relapseRepository.insert(
                 com.noono.app.data.app.entity.RelapseEntity(
                     datetime = datetime,
                     dayId = dayId,
@@ -64,8 +76,8 @@ class UrgeRepository @Inject constructor(
                     freeText = "Тяга была зафиксирована через SOS, но удержаться не удалось.",
                 )
             )
+            UrgeRecord(urgeId = id, relapseId = relapseId)
         }
-        return id
     }
 
     fun observeAll(): Flow<List<UrgeEntity>> = urgeDao.observeAll()

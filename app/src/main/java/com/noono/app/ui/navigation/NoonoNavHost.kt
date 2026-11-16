@@ -3,13 +3,16 @@ package com.noono.app.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.noono.app.ui.blocker.BlockerScreen
 import com.noono.app.ui.calendar.CalendarScreen
 import com.noono.app.ui.halloffame.HallOfFameScreen
 import com.noono.app.ui.home.HomeScreen
 import com.noono.app.ui.onboarding.OnboardingScreen
+import com.noono.app.ui.relapse.RelapseScreen
 import com.noono.app.ui.sos.SosScreen
 
 /**
@@ -30,6 +33,11 @@ object NavDestinations {
     const val BLOCKER = "blocker"
     const val CALENDAR = "calendar"
     const val HALL_OF_FAME = "hall_of_fame"
+
+    /** Карточка срыва (КПТ). Без аргумента — новый срыв, с relapseId — дозаполнение. */
+    const val RELAPSE = "relapse"
+    fun relapseRoute(relapseId: Long? = null): String =
+        if (relapseId == null) RELAPSE else "$RELAPSE?relapseId=$relapseId"
 }
 
 /**
@@ -70,11 +78,30 @@ fun NoonoNavHost(
             HomeScreen(
                 onNavigateToBlocker = { navController.navigate(NavDestinations.BLOCKER) },
                 onNavigateToSos = { navController.navigate(NavDestinations.SOS) },
+                onNavigateToRelapse = { navController.navigate(NavDestinations.relapseRoute()) },
             )
         }
 
         composable(NavDestinations.SOS) {
-            SosScreen(onDone = { navController.popBackStack() })
+            SosScreen(
+                onDone = { navController.popBackStack() },
+                onNavigateToRelapse = { relapseId ->
+                    navController.navigate(NavDestinations.relapseRoute(relapseId))
+                },
+            )
+        }
+
+        composable(
+            route = "${NavDestinations.RELAPSE}?relapseId={relapseId}",
+            arguments = listOf(
+                navArgument("relapseId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+            ),
+        ) {
+            RelapseScreen(onDone = { navController.popBackStack() })
         }
 
         composable(NavDestinations.BLOCKER) {

@@ -51,6 +51,7 @@ import com.noono.app.ui.palette.NoonoPalette
 fun SosScreen(
     viewModel: SosViewModel = hiltViewModel(),
     onDone: () -> Unit,
+    onNavigateToRelapse: (Long) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -83,10 +84,17 @@ fun SosScreen(
                     title = "Ранение — не поражение",
                     text = "Срыв зафиксирован как ранение в бою. " +
                         "Доблесть, ордена и ранг остаются при тебе. " +
-                        "Когда будешь готов — разбери триггер в календаре: " +
+                        "Когда будешь готов — разбери триггер в карточке ранения: " +
                         "это работает лучше самокритики.",
                     buttonText = "Вернуться на пост",
                     onDone = onDone,
+                    // КПТ-дозаполнение: срыв-заглушка уже создана, добиваем ABC-данные.
+                    secondaryButtonText = if (state.relapseId != null) {
+                        "Дозаполнить карточку ранения"
+                    } else {
+                        null
+                    },
+                    onSecondary = { state.relapseId?.let(onNavigateToRelapse) },
                 )
             }
         }
@@ -294,6 +302,8 @@ private fun ResultContent(
     text: String,
     buttonText: String,
     onDone: () -> Unit,
+    secondaryButtonText: String? = null,
+    onSecondary: (() -> Unit)? = null,
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
@@ -338,5 +348,18 @@ private fun ResultContent(
             .height(52.dp),
     ) {
         Text(buttonText, fontSize = 15.sp)
+    }
+
+    if (secondaryButtonText != null && onSecondary != null) {
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = onSecondary,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = NoonoPalette.Steel),
+            border = BorderStroke(1.dp, NoonoPalette.Steel.copy(alpha = 0.3f)),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(secondaryButtonText, fontSize = 14.sp)
+        }
     }
 }

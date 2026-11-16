@@ -47,6 +47,8 @@ class SosViewModel @Inject constructor(
         val breathSecondsLeft: Int = BreathPhase.INHALE.seconds,
         val result: Result = Result.NONE,
         val valourAwarded: Int = 0,
+        /** id срыва-заглушки, созданного при «не удержался» — для дозаполнения КПТ. */
+        val relapseId: Long? = null,
     )
 
     companion object {
@@ -110,7 +112,7 @@ class SosViewModel @Inject constructor(
         recorded = true
         timerJob?.cancel()
         viewModelScope.launch {
-            urgeRepository.record(
+            val record = urgeRepository.record(
                 datetime = System.currentTimeMillis(),
                 coped = coped,
                 usedSos = true,
@@ -128,7 +130,10 @@ class SosViewModel @Inject constructor(
                     valourAwarded = if (awarded) DailyDeedType.REPELLED_ASSAULT.valour else 0,
                 )
             } else {
-                _uiState.value = _uiState.value.copy(result = Result.LOST)
+                _uiState.value = _uiState.value.copy(
+                    result = Result.LOST,
+                    relapseId = record.relapseId,
+                )
             }
         }
     }

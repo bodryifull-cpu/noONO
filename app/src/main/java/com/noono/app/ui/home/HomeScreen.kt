@@ -27,6 +27,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,6 +65,7 @@ import com.noono.app.ui.palette.NoonoPalette
 fun HomeScreen(
     onNavigateToBlocker: () -> Unit,
     onNavigateToSos: () -> Unit,
+    onNavigateToRelapse: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -92,6 +94,8 @@ fun HomeScreen(
                 totalRelapses = state.totalRelapses,
             )
         }
+        // Честное признание без SOS: короткая КПТ-карточка ранения.
+        item { HonestRelapseButton(onClick = onNavigateToRelapse) }
         item {
             BlockerCard(
                 running = state.blockerRunning,
@@ -156,6 +160,36 @@ private fun DayCounterCard(cleanDays: Int, phase: Int) {
                 )
             }
         }
+    }
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 1½. Честное признание ранения (без SOS) → КПТ-карточка срыва
+// ──────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun HonestRelapseButton(onClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 4.dp),
+    ) {
+        OutlinedButton(
+            onClick = onClick,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = NoonoPalette.Steel),
+            border = BorderStroke(1.dp, NoonoPalette.Steel.copy(alpha = 0.3f)),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("🩹 Честно отметить ранение", fontSize = 14.sp)
+        }
+        Text(
+            text = "Без стыда: ранение в бою — это данные, а не приговор",
+            fontSize = 11.sp,
+            color = NoonoPalette.Steel.copy(alpha = 0.5f),
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
