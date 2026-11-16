@@ -39,6 +39,8 @@ data class HomeUiState(
     val totalRelapses: Int = 0,
     /** Работает ли VPN-блокировщик. */
     val blockerRunning: Boolean = false,
+    /** Ближайший орден по прогрессу: «Железной Воли · 12/30»; null — всё получено. */
+    val nextOrder: String? = null,
 )
 
 @HiltViewModel
@@ -47,6 +49,7 @@ class HomeViewModel @Inject constructor(
     private val valourRepository: ValourRepository,
     private val dailyDeedRepository: DailyDeedRepository,
     private val dayRepository: DayRepository,
+    orderRuleEngine: com.noono.app.data.app.rules.OrderRuleEngine,
     vpnController: VpnController,
 ) : ViewModel() {
 
@@ -57,7 +60,8 @@ class HomeViewModel @Inject constructor(
         valourRepository.observe(),
         dailyDeedRepository.observeForDate(today),
         vpnController.state,
-    ) { settings, totals, deeds, vpnState ->
+        orderRuleEngine.progress,
+    ) { settings, totals, deeds, vpnState, orderProgress ->
         val cleanDays = computeCleanDays(
             streakStart = totals?.currentStreakStart,
             lastRelapse = totals?.lastRelapseDate,
@@ -74,6 +78,7 @@ class HomeViewModel @Inject constructor(
             totalCleanDays = totals?.totalCleanDays ?: 0,
             totalRelapses = totals?.totalRelapses ?: 0,
             blockerRunning = vpnState is VpnController.State.Running,
+            nextOrder = nextOrderLabel(orderProgress),
         )
     }.stateIn(
         scope = viewModelScope,
@@ -117,4 +122,14 @@ class HomeViewModel @Inject constructor(
         cleanDays <= 29 -> 2
         else -> 3
     }
+
+    /**
+     * Подпись ближайшего ордена: самый «близкий к порогу» из незавершённых.
+     * Безопасно на пустом списке (движок ещё не успел отработать).
+     */
+    private fun nextOrderLabel(progress: List<com.noono.app.data.app.rules.OrderProgress>): String? =
+        progress
+            .filter { it.target != null }
+            .maxByOrNull { it.fraction }
+            ?.let { "${it.type.displayName} · ${it.progress}/${it.target}" }
 }

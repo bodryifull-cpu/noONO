@@ -99,6 +99,7 @@ fun HomeScreen(
                 valourTarget = state.valourTarget,
                 deeds = state.deeds,
                 nextDeed = state.nextDeed,
+                nextOrder = state.nextOrder,
                 onDeedClick = viewModel::completeDeed,
             )
         }
@@ -268,6 +269,7 @@ private fun ValourCard(
     valourTarget: Int,
     deeds: List<com.noono.app.data.app.entity.DailyDeedEntity>,
     nextDeed: DailyDeedType?,
+    nextOrder: String?,
     onDeedClick: (DailyDeedType) -> Unit,
 ) {
     NoonoSection("Доблесть сегодня") {
@@ -310,6 +312,14 @@ private fun ValourCard(
                 text = "Далее: ${it.displayName} · +${it.valour}",
                 style = NoonoType.Caption2,
                 color = NoonoPalette.SteelDim,
+            )
+        }
+        nextOrder?.let {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Ближайший орден: $it",
+                style = NoonoType.Caption2,
+                color = NoonoPalette.Gold,
             )
         }
     }

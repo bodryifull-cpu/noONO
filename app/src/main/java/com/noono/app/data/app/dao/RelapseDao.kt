@@ -41,6 +41,10 @@ interface RelapseDao {
     @Query("SELECT * FROM relapses ORDER BY datetime DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<RelapseEntity>>
 
+    /** Одноразовая загрузка свежих срывов (для rule-based движков). */
+    @Query("SELECT * FROM relapses ORDER BY datetime DESC LIMIT :limit")
+    suspend fun loadRecent(limit: Int): List<RelapseEntity>
+
     @Query("SELECT * FROM relapses WHERE datetime BETWEEN :start AND :end ORDER BY datetime DESC")
     fun observeInRange(start: Long, end: Long): Flow<List<RelapseEntity>>
 
