@@ -111,10 +111,10 @@ class HomeViewModel @Inject constructor(
         else -> 0
     }
 
-    /** Фазы восстановления: 1 = 0–7 дней, 2 = 8–21, 3 = 22+. */
+    /** Фазы восстановления: 1 = дни 1–7, 2 = 8–29, 3 = 30+ (пороги совпадают с тирами ордена Стойкости). */
     private fun phaseFor(cleanDays: Int): Int = when {
         cleanDays <= 7 -> 1
-        cleanDays <= 21 -> 2
+        cleanDays <= 29 -> 2
         else -> 3
     }
 }

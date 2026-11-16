@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
  *
  * Механика:
  *  - 10 минут общего таймера — пик тяги физиологически проходит за это время;
- *  - дыхание 4-7-8 (вдох 4с → задержка 7с → выдох 8с) — снижает возбуждение;
+ *  - дыхание 4-4-6 (вдох 4с → задержка 4с → выдох 6с) — снижает возбуждение;
  *  - «Волна отступила» → urge(coped=true) + подвиг «Отражённый натиск» (+25);
  *  - «Не удержался» → urge(coped=false), UrgeRepository сам создаст карточку
  *    срыва (ранение, без стигмы); Доблесть и ордена НЕ отбираются;
@@ -35,8 +35,8 @@ class SosViewModel @Inject constructor(
 
     enum class BreathPhase(val label: String, val seconds: Int) {
         INHALE("Вдох", 4),
-        HOLD("Задержка", 7),
-        EXHALE("Выдох", 8),
+        HOLD("Задержка", 4),
+        EXHALE("Выдох", 6),
     }
 
     enum class Result { NONE, WON, LOST }
@@ -51,7 +51,7 @@ class SosViewModel @Inject constructor(
 
     companion object {
         const val TOTAL_SECONDS = 10 * 60 // 10 минут
-        private const val BREATH_CYCLE = 19 // 4 + 7 + 8
+        private const val BREATH_CYCLE = 14 // 4 + 4 + 6
     }
 
     private val _uiState = MutableStateFlow(SosUiState())
@@ -85,10 +85,10 @@ class SosViewModel @Inject constructor(
         }
     }
 
-    /** Фаза дыхания по секунде внутри 19-секундного цикла. */
+    /** Фаза дыхания по секунде внутри 14-секундного цикла (4-4-6). */
     private fun breathPhaseAt(elapsed: Int): BreathPhase = when (val t = elapsed % BREATH_CYCLE) {
         in 0..3 -> BreathPhase.INHALE
-        in 4..10 -> BreathPhase.HOLD
+        in 4..7 -> BreathPhase.HOLD
         else -> BreathPhase.EXHALE
     }
 
@@ -98,7 +98,7 @@ class SosViewModel @Inject constructor(
         return when (breathPhaseAt(elapsed)) {
             BreathPhase.INHALE -> BreathPhase.INHALE.seconds - within
             BreathPhase.HOLD -> BreathPhase.HOLD.seconds - (within - 4)
-            BreathPhase.EXHALE -> BreathPhase.EXHALE.seconds - (within - 11)
+            BreathPhase.EXHALE -> BreathPhase.EXHALE.seconds - (within - 8)
         }
     }
 

@@ -6,14 +6,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -38,7 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noono.app.ui.palette.NoonoPalette
 
 /**
- * SOS-экран (urge surfing): таймер волны тяги + дыхание 4-7-8.
+ * SOS-экран (urge surfing): таймер волны тяги + дыхание 4-4-6 + HRT-предложения.
  *
  * Анти-стыд:
  *  - победа награждается («Отражённый натиск», +25 Доблести);
@@ -57,6 +60,7 @@ fun SosScreen(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
         ) {
             when (state.result) {
@@ -108,6 +112,13 @@ private fun TimerContent(
         color = NoonoPalette.Steel,
         textAlign = TextAlign.Center,
     )
+    // Признание тяги — первый шаг (КПТ): назвать волну, а не бороться вслепую.
+    Text(
+        text = "То, что ты здесь — уже признание тяги. Это половина победы.",
+        fontSize = 12.sp,
+        color = NoonoPalette.Steel.copy(alpha = 0.6f),
+        textAlign = TextAlign.Center,
+    )
 
     Spacer(Modifier.height(32.dp))
 
@@ -134,7 +145,13 @@ private fun TimerContent(
         color = NoonoPalette.Steel.copy(alpha = 0.6f),
     )
 
-    Spacer(Modifier.height(32.dp))
+    Spacer(Modifier.height(24.dp))
+
+    // HRT (Habit Reversal Training): конкурирующий ответ —
+    // телесное действие, перебивающее тягу дофамином «легально».
+    HrtSuggestions()
+
+    Spacer(Modifier.height(24.dp))
 
     Button(
         onClick = onWon,
@@ -160,6 +177,67 @@ private fun TimerContent(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text("Не удержался", fontSize = 14.sp)
+    }
+}
+
+/**
+ * Конкурирующий ответ (HRT): три телесных действия, которые перебивают тягу.
+ * Подсказка, не чек-лист — сработало любое одно.
+ */
+@Composable
+private fun HrtSuggestions() {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "Перебей тягу телом (HRT)",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            color = NoonoPalette.Steel,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = "Тяга живёт в привычке. Дай телу другое действие — волна спадёт быстрее.",
+            fontSize = 11.sp,
+            color = NoonoPalette.Steel.copy(alpha = 0.6f),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(8.dp))
+        HrtSuggestion(emoji = "🚶", title = "Прогулка", detail = "10 минут на воздухе, без телефона")
+        Spacer(Modifier.height(6.dp))
+        HrtSuggestion(emoji = "🚿", title = "Холодный душ", detail = "30 секунд — мгновенный сброс возбуждения")
+        Spacer(Modifier.height(6.dp))
+        HrtSuggestion(emoji = "💪", title = "20 отжиманий", detail = "до лёгкого жжения в мышцах")
+    }
+}
+
+@Composable
+private fun HrtSuggestion(emoji: String, title: String, detail: String) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        ) {
+            Text(text = emoji, fontSize = 20.sp)
+            Spacer(Modifier.size(12.dp))
+            Column {
+                Text(
+                    text = title,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = NoonoPalette.Steel,
+                )
+                Text(
+                    text = detail,
+                    fontSize = 11.sp,
+                    color = NoonoPalette.Steel.copy(alpha = 0.6f),
+                )
+            }
+        }
     }
 }
 
