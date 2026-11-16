@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noono.app.R
 import com.noono.app.ui.components.NoonoPrimaryButton
+import com.noono.app.ui.components.NoonoHeraldicDivider
 import com.noono.app.ui.palette.NoonoPalette
 import com.noono.app.ui.palette.NoonoType
 import kotlinx.coroutines.launch
@@ -76,7 +77,9 @@ fun LockScreen(
                 style = NoonoType.Callout,
                 color = NoonoPalette.SteelDim,
             )
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(14.dp))
+            NoonoHeraldicDivider()
+            Spacer(Modifier.height(24.dp))
 
             OutlinedTextField(
                 value = pin,

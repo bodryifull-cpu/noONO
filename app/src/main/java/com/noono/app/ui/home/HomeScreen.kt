@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -39,6 +40,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noono.app.data.app.enums.DailyDeedType
 import com.noono.app.ui.components.NoonoCard
+import com.noono.app.ui.components.NoonoHeraldicDivider
 import com.noono.app.ui.components.NoonoLargeTitle
 import com.noono.app.ui.components.NoonoProgress
 import com.noono.app.ui.components.NoonoSecondaryButton
@@ -83,7 +85,10 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = NoonoDimens.ScreenPadding)
-                    .padding(top = 16.dp, bottom = 12.dp),
+                    .padding(top = 16.dp, bottom = 10.dp),
+            )
+            NoonoHeraldicDivider(
+                modifier = Modifier.padding(horizontal = NoonoDimens.ScreenPadding),
             )
         }
         item { DayCounterCard(cleanDays = state.cleanDays, phase = state.phase) }
@@ -160,7 +165,13 @@ private fun DayCounterCard(cleanDays: Int, phase: Int) {
                 style = NoonoType.Display,
                 color = NoonoPalette.Ink,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(10.dp))
+            NoonoHeraldicDivider(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 32.dp),
+            )
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = "Фаза восстановления · $phase",
                 style = NoonoType.Callout,
@@ -190,14 +201,15 @@ private fun SosButton(onClick: () -> Unit) {
     val infiniteTransition = rememberInfiniteTransition(label = "sos-pulse")
     val scale by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = 1.06f,
+        targetValue = 1.05f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1600),
+            animation = tween(durationMillis = 1800),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "scale",
     )
 
+    // Щит-баклер: стальное кольцо, диск с углями в центре (радиальный градиент).
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -207,18 +219,25 @@ private fun SosButton(onClick: () -> Unit) {
         // Внешнее кольцо-пульс
         Box(
             modifier = Modifier
-                .size(120.dp)
+                .size(124.dp)
                 .scale(scale)
                 .clip(CircleShape)
-                .border(1.dp, NoonoPalette.Burgundy.copy(alpha = 0.5f), CircleShape),
+                .border(1.dp, NoonoPalette.SteelDim.copy(alpha = 0.6f), CircleShape),
         )
 
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(96.dp)
+                .size(100.dp)
                 .clip(CircleShape)
-                .background(NoonoPalette.Burgundy)
+                .background(
+                    Brush.radialGradient(
+                        listOf(NoonoPalette.Burgundy, NoonoPalette.DeepBlue),
+                    ),
+                )
+                // Гравированный обод: двойная тонкая кромка.
+                .border(1.dp, NoonoPalette.EdgeHighlight, CircleShape)
+                .padding(5.dp)
                 .border(1.dp, NoonoPalette.HairlineStrong, CircleShape)
                 .semantics { role = Role.Button }
                 .clickable(onClick = onClick),
@@ -232,7 +251,7 @@ private fun SosButton(onClick: () -> Unit) {
                 Text(
                     text = "переждать волну",
                     style = NoonoType.Caption2,
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = Color.White.copy(alpha = 0.65f),
                 )
             }
         }

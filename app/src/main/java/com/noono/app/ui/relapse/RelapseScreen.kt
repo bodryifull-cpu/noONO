@@ -32,6 +32,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noono.app.ui.components.NoonoCard
 import com.noono.app.ui.components.NoonoChip
+import com.noono.app.ui.components.NoonoHeraldicDivider
 import com.noono.app.ui.components.NoonoLargeTitle
 import com.noono.app.ui.components.NoonoPrimaryButton
 import com.noono.app.ui.components.NoonoSectionLabel
@@ -150,6 +151,8 @@ private fun Header(elapsedSeconds: Int, editMode: Boolean) {
             style = NoonoType.Callout,
             color = NoonoPalette.SteelDim,
         )
+        Spacer(Modifier.height(10.dp))
+        NoonoHeraldicDivider()
         Spacer(Modifier.height(6.dp))
         Text(
             text = "%d:%02d".format(mm, ss),

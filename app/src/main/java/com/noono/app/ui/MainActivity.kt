@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,10 +20,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
+import com.noono.app.R
 import com.noono.app.ui.lock.LockScreen
 import com.noono.app.ui.lock.LockViewModel
 import com.noono.app.ui.navigation.NoonoNavHost
@@ -98,7 +102,7 @@ fun NoonoApp(
     }
 }
 
-/** Сплэш: тёмный экран с гербом, пока читается локальное состояние. */
+/** Сплэш: тёмный экран с гербовым щитом, пока читается локальное состояние. */
 @Composable
 private fun SplashScreen() {
     Column(
@@ -108,6 +112,11 @@ private fun SplashScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(text = "🛡", fontSize = 56.sp)
+        Icon(
+            painter = painterResource(R.drawable.ic_shield),
+            contentDescription = null,
+            tint = NoonoPalette.Gold,
+            modifier = Modifier.size(64.dp),
+        )
     }
 }

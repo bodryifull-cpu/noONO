@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -26,6 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
@@ -37,12 +41,13 @@ import com.noono.app.ui.palette.NoonoPalette
 import com.noono.app.ui.palette.NoonoType
 
 /**
- * Компонент-кит noONO: рыцарская эстетика + сдержанность Apple.
+ * Компонент-кит noONO: боевая сталь + гравировка.
  *
  * Физика взаимодействия (Designing Fluid Interfaces, WWDC 2018):
  *  - фидбек на нажатие — мгновенный, пружинный scale 0.96 (damping medium bouncy);
- *  - без ripple-«плесков» — вместо них материальное сжатие кнопки;
- *  - границы карточек — hairline, поверхность почти плоская.
+ *  - без ripple-«плесков» — вместо них материальное сжатие;
+ *  - поверхности — кованое железо: вертикальный градиент + кромка сверху,
+ *    куда падает свет (EdgeHighlight).
  */
 
 // Фидбек нажатия: пружина, а не tween — движение можно «поймать» на полпути.
@@ -51,7 +56,25 @@ private val pressSpring = spring<Float>(
     stiffness = Spring.StiffnessHigh,
 )
 
-/** Карточка: графитовая поверхность + hairline-граница + мягкое сжатие при тапе. */
+/** «Металл»: вертикальный градиент поверхности карточек и кнопок. */
+private fun metalBrush(): Brush = Brush.verticalGradient(
+    listOf(NoonoPalette.SurfaceMetalTop, NoonoPalette.Surface),
+)
+
+/** Кромка сверху: тонкая светлая линия, как свет на верхней кромке лат. */
+private fun Modifier.metalEdge(): Modifier = this.drawBehind {
+    drawLine(
+        color = NoonoPalette.EdgeHighlight,
+        start = Offset(0f, 0f),
+        end = Offset(size.width, 0f),
+        strokeWidth = 1f,
+    )
+}
+
+/**
+ * Карточка: кованое железо (градиент + кромка сверху) + hairline-граница
+ * + мягкое сжатие при тапе.
+ */
 @Composable
 fun NoonoCard(
     modifier: Modifier = Modifier,
@@ -69,7 +92,8 @@ fun NoonoCard(
         modifier = modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(RoundedCornerShape(NoonoDimens.CardRadius))
-            .background(NoonoPalette.Surface)
+            .background(metalBrush())
+            .metalEdge()
             .border(1.dp, NoonoPalette.Hairline, RoundedCornerShape(NoonoDimens.CardRadius))
             .then(
                 if (onClick != null) {
@@ -83,7 +107,42 @@ fun NoonoCard(
     )
 }
 
-/** Заголовок-раздел: мелкий полужирный стальной текст (как section header у Apple). */
+/** Геральдический разделитель: линия — ромб — линия. Как клеймо на клинке. */
+@Composable
+fun NoonoHeraldicDivider(
+    modifier: Modifier = Modifier,
+    color: Color = NoonoPalette.SteelDim,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Box(
+            Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(color.copy(alpha = 0.4f)),
+        )
+        Spacer(Modifier.width(10.dp))
+        // Лозендж — ромб с каёмкой, геральдическая фигура.
+        Box(
+            Modifier
+                .size(7.dp)
+                .graphicsLayer { rotationZ = 45f }
+                .background(NoonoPalette.Surface)
+                .border(1.dp, color),
+        )
+        Spacer(Modifier.width(10.dp))
+        Box(
+            Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(color.copy(alpha = 0.4f)),
+        )
+    }
+}
+
+/** Заголовок-раздел: мелкий полужирный стальной текст (как клеймо на раздел). */
 @Composable
 fun NoonoSectionLabel(
     text: String,
@@ -93,7 +152,7 @@ fun NoonoSectionLabel(
     Text(text = text, style = NoonoType.Caption, color = color, modifier = modifier)
 }
 
-/** Крупный заголовок экрана (large title). */
+/** Крупный заголовок экрана (гравировка на латах). */
 @Composable
 fun NoonoLargeTitle(
     text: String,
@@ -109,6 +168,7 @@ private fun NoonoButtonSurface(
     container: Color,
     contentColor: Color,
     modifier: Modifier = Modifier,
+    metal: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -128,7 +188,8 @@ private fun NoonoButtonSurface(
                 alpha = if (enabled) 1f else 0.4f
             }
             .clip(RoundedCornerShape(NoonoDimens.ControlRadius))
-            .background(container)
+            .then(if (metal) Modifier.background(metalBrush()) else Modifier.background(container))
+            .then(if (metal) Modifier.metalEdge() else Modifier)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -142,7 +203,7 @@ private fun NoonoButtonSurface(
     }
 }
 
-/** Главное действие экрана: золото на тёмном. */
+/** Главное действие экрана: гербовое золото на тёмном. */
 @Composable
 fun NoonoPrimaryButton(
     text: String,
@@ -161,7 +222,7 @@ fun NoonoPrimaryButton(
     }
 }
 
-/** Вторичное действие: тональная кнопка. */
+/** Вторичное действие: кованое железо со стальной надписью. */
 @Composable
 fun NoonoSecondaryButton(
     text: String,
@@ -175,7 +236,8 @@ fun NoonoSecondaryButton(
         container = NoonoPalette.SurfaceVariant,
         contentColor = NoonoPalette.Steel,
         modifier = modifier
-            .border(1.dp, NoonoPalette.Hairline, RoundedCornerShape(NoonoDimens.ControlRadius)),
+            .border(1.dp, NoonoPalette.HairlineStrong, RoundedCornerShape(NoonoDimens.ControlRadius)),
+        metal = true,
     ) {
         Text(text = text, style = NoonoType.Headline)
     }
