@@ -15,10 +15,12 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +61,22 @@ fun LockScreen(
     val context = LocalContext.current
     val biometricsEnabled by viewModel.biometricsEnabled.collectAsStateWithLifecycle()
     val showBiometricButton = biometricsEnabled && BiometricGate.canAuthenticate(context)
+
+    // Биометрия включена — предлагаем её СРАЗУ, не дожидаясь тапа по кнопке.
+    // rememberSaveable: один показ на «сессию блокировки» (переживает поворот).
+    var biometricPrompted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(showBiometricButton) {
+        if (showBiometricButton && !biometricPrompted) {
+            biometricPrompted = true
+            val activity = context as? FragmentActivity ?: return@LaunchedEffect
+            BiometricGate.show(
+                activity = activity,
+                title = "Крепость закрыта",
+                subtitle = "Подтверди личность",
+                onSuccess = { onUnlocked() },
+            )
+        }
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = NoonoPalette.Background) {
         Column(

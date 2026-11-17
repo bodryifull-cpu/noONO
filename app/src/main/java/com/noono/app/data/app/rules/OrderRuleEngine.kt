@@ -1,5 +1,6 @@
 package com.noono.app.data.app.rules
 
+import com.noono.app.data.app.entity.OrderEntity
 import com.noono.app.data.app.entity.RelapseEntity
 import com.noono.app.data.app.entity.ValourTotalEntity
 import com.noono.app.data.app.enums.OrderTier
@@ -16,8 +17,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -84,6 +88,15 @@ class OrderRuleEngine @Inject constructor(
     /** Актуальный прогресс всех орденов — реактивно для UI (Home, Зал Славы). */
     private val _progress = MutableStateFlow<List<OrderProgress>>(emptyList())
     val progress: StateFlow<List<OrderProgress>> = _progress.asStateFlow()
+
+    /**
+     * События «орден вручён». Горячий SharedFlow: церемония показывается
+     * глобально (поверх любого экрана) сразу после награждения, а не при
+     * входе в Зал Славы. extraBufferCapacity — вручения редки, потерь быть
+     * не должно даже если UI занят.
+     */
+    private val _newAwards = MutableSharedFlow<OrderEntity>(extraBufferCapacity = 8)
+    val newAwards: SharedFlow<OrderEntity> = _newAwards.asSharedFlow()
 
     /**
      * Запустить авто-пересчёт: любое изменение valour_total → evaluate().
@@ -163,8 +176,21 @@ class OrderRuleEngine @Inject constructor(
             // target для записи — порог следующего тира (для отображения x/target).
             val target = tiers.firstOrNull { it.second > threshold }?.second ?: threshold
             // UNIQUE(type, tier) + IGNORE — вторая линия защиты от гонок.
-            orderRepository.award(type, tier, progress = progress, target = target)
-            newly.add(key)
+            val inserted = orderRepository.award(type, tier, progress = progress, target = target)
+            if (inserted) {
+                newly.add(key)
+                _newAwards.tryEmit(
+                    com.noono.app.data.app.entity.OrderEntity(
+                        type = type,
+                        tier = tier,
+                        awardedAt = System.currentTimeMillis(),
+                        motto = type.motto,
+                        progress = progress,
+                        target = target,
+                        retained = true,
+                    )
+                )
+            }
         }
         return newly
     }

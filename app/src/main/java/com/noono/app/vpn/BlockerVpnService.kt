@@ -200,13 +200,15 @@ class BlockerVpnService : VpnService() {
     }
 
     private fun publishRunningTick(currentCount: Int) {
-        // Периодически (на каждое N-е срабатывание) обновляем foreground-уведомление,
-        // чтобы пользователь видел «блокировщик работает, поймал N доменов».
+        // UI-счётчик обновляем на КАЖДОЕ срабатывание (дешёвый set в
+        // MutableStateFlow) — иначе в приложении счёт «замирал» между
+        // десятками и выглядел сломанным. Уведомление (дорогой апдейт)
+        // по-прежнему душим до каждого N-го.
+        controller.updateRunningState(currentCount)
         if (currentCount % UPDATE_NOTIF_EVERY == 0) {
             val notif = notifier.buildRunning(currentCount)
             val nm = getSystemService(android.app.NotificationManager::class.java)
             nm?.notify(BlockerNotification.NOTIFICATION_ID, notif)
-            controller.updateRunningState(currentCount)
         }
     }
 

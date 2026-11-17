@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.noono.app.data.app.entity.DailyDeedEntity
 import com.noono.app.data.app.enums.DailyDeedType
+import com.noono.app.data.app.enums.DayStatus
 import com.noono.app.data.app.repository.DailyDeedRepository
 import com.noono.app.data.app.repository.DayRepository
 import com.noono.app.data.app.repository.SettingsRepository
@@ -32,8 +33,8 @@ data class HomeUiState(
     val valourTarget: Int = DailyDeedType.entries.sumOf { it.valour },
     /** Подвиги сегодня (могут отсутствовать — ещё не созданы). */
     val deeds: List<DailyDeedEntity> = emptyList(),
-    /** Ближайший невыполненный подвиг (подсказка «что сделать сегодня»). */
-    val nextDeed: DailyDeedType? = DailyDeedType.MORNING_OATH,
+    /** Дана ли сегодня утренняя клятва (ручной чек-ин дня). */
+    val oathGiven: Boolean = false,
     val bestStreak: Int = 0,
     val totalCleanDays: Int = 0,
     val totalRelapses: Int = 0,
@@ -67,13 +68,12 @@ class HomeViewModel @Inject constructor(
             lastRelapse = totals?.lastRelapseDate,
             startDate = settings?.startDate,
         )
-        val doneTypes = deeds.filter { it.completed }.map { it.type }.toSet()
         HomeUiState(
             cleanDays = cleanDays,
             phase = phaseFor(cleanDays),
             valourToday = deeds.filter { it.completed }.sumOf { it.valourAwarded },
             deeds = deeds,
-            nextDeed = DailyDeedType.entries.firstOrNull { it !in doneTypes },
+            oathGiven = deeds.any { it.type == DailyDeedType.MORNING_OATH && it.completed },
             bestStreak = totals?.bestStreakDays ?: 0,
             totalCleanDays = totals?.totalCleanDays ?: 0,
             totalRelapses = totals?.totalRelapses ?: 0,
@@ -86,14 +86,25 @@ class HomeViewModel @Inject constructor(
         initialValue = HomeUiState(),
     )
 
-    /** Отметить подвиг выполненным (идемпотентно, см. DailyDeedRepository). */
-    fun completeDeed(type: DailyDeedType) {
-        viewModelScope.launch {
-            dailyDeedRepository.complete(today, type)
-            if (type == DailyDeedType.MORNING_OATH) {
-                // Утренняя клятва = чек-ин дня.
-                dayRepository.markClean(today)
+    init {
+        // Страж ночи (+30): зашёл в приложение после 22:00 и сегодня без
+        // срыва — ночной дозор засчитан автоматически (идемпотентно,
+        // UNIQUE(date, type) не даст задвоиться).
+        if (LocalDate.hourOfDay(System.currentTimeMillis()) >= 22) {
+            viewModelScope.launch {
+                val today = LocalDate.today()
+                if (dayRepository.getByDate(today)?.status != DayStatus.RELAPSE) {
+                    dailyDeedRepository.complete(today, DailyDeedType.NIGHT_GUARD)
+                }
             }
+        }
+    }
+
+    /** Дать утреннюю клятву — единственный ручной подвиг (чек-ин дня). */
+    fun giveOath() {
+        viewModelScope.launch {
+            dailyDeedRepository.complete(today, DailyDeedType.MORNING_OATH)
+            dayRepository.markClean(today)
         }
     }
 

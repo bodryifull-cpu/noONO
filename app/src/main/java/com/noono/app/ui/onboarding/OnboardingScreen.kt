@@ -57,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noono.app.R
 import com.noono.app.ui.components.NoonoCard
-import com.noono.app.ui.components.NoonoChip
 import com.noono.app.ui.components.NoonoHeraldicDivider
 import com.noono.app.ui.components.NoonoLargeTitle
 import com.noono.app.ui.components.NoonoPrimaryButton
@@ -251,23 +250,27 @@ private fun NavigationButtons(
     onPrevious: () -> Unit,
     onSkip: () -> Unit,
 ) {
+    // Три слота равной ширины — кнопки одного размера независимо
+    // от видимости («Назад» нет на 0-й странице, «Пропустить» — на 2-й).
     Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = NoonoDimens.ScreenPadding, vertical = 20.dp),
     ) {
         if (currentPage > 0) {
-            NoonoSecondaryButton(text = "Назад", onClick = onPrevious)
+            NoonoSecondaryButton(text = "Назад", onClick = onPrevious, modifier = Modifier.weight(1f))
         } else {
-            Spacer(modifier = Modifier.height(1.dp))
+            Spacer(Modifier.weight(1f))
         }
 
-        NoonoPrimaryButton(text = "Далее", onClick = onNext)
+        NoonoPrimaryButton(text = "Далее", onClick = onNext, modifier = Modifier.weight(1f))
 
         if (currentPage < 2) {
-            NoonoChip(label = "Пропустить", selected = false, onClick = onSkip)
+            NoonoSecondaryButton(text = "Пропустить", onClick = onSkip, modifier = Modifier.weight(1f))
+        } else {
+            Spacer(Modifier.weight(1f))
         }
     }
 }

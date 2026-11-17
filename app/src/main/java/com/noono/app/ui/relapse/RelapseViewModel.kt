@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class RelapseViewModel @Inject constructor(
     private val relapseRepository: RelapseRepository,
+    private val dailyDeedRepository: com.noono.app.data.app.repository.DailyDeedRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -163,6 +164,10 @@ class RelapseViewModel @Inject constructor(
                 )
             }
             _uiState.value = _uiState.value.copy(saving = false, saved = true)
+            // Дозор разума (+20): разбор срыва по ABC — патрулирование
+            // триггеров. Идемпотентно (UNIQUE(date, type)).
+            val doneDay = backfillDate ?: LocalDate.fromEpoch(s.datetime)
+            dailyDeedRepository.complete(doneDay, com.noono.app.data.app.enums.DailyDeedType.MIND_PATROL)
         }
     }
 }

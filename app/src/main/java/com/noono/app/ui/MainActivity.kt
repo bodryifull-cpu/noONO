@@ -80,24 +80,29 @@ fun NoonoApp(
         else -> {
             val completed = onboardingCompleted == true
             val navController = rememberNavController()
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .systemBarsPadding(),
-            ) {
-                Box(
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxSize(),
+                        .fillMaxSize()
+                        .systemBarsPadding(),
                 ) {
-                    NoonoNavHost(
-                        onboardingCompleted = completed,
-                        navController = navController,
-                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxSize(),
+                    ) {
+                        NoonoNavHost(
+                            onboardingCompleted = completed,
+                            navController = navController,
+                        )
+                    }
+                    if (completed) {
+                        NoonoBottomBar(navController = navController)
+                    }
                 }
-                if (completed) {
-                    NoonoBottomBar(navController = navController)
-                }
+                // Церемония вручения ордена — поверх любого экрана,
+                // сразу по факту награждения (см. OrderRuleEngine.newAwards).
+                com.noono.app.ui.components.AwardCeremonyHost()
             }
         }
     }

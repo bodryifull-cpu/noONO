@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +41,7 @@ import com.noono.app.data.app.enums.DailyDeedType
 import com.noono.app.ui.components.NoonoCard
 import com.noono.app.ui.components.NoonoHeraldicDivider
 import com.noono.app.ui.components.NoonoLargeTitle
+import com.noono.app.ui.components.NoonoPrimaryButton
 import com.noono.app.ui.components.NoonoProgress
 import com.noono.app.ui.components.NoonoSecondaryButton
 import com.noono.app.ui.components.NoonoStatRow
@@ -95,14 +95,14 @@ fun HomeScreen(
         }
         item { DayCounterCard(cleanDays = state.cleanDays, phase = state.phase) }
         item { SosButton(onClick = onNavigateToSos) }
+        // Утренняя клятва — единственный ручной подвиг: отдельный блок.
+        item { OathBlock(oathGiven = state.oathGiven, onOath = viewModel::giveOath) }
         item {
             ValourCard(
                 valourToday = state.valourToday,
                 valourTarget = state.valourTarget,
                 deeds = state.deeds,
-                nextDeed = state.nextDeed,
                 nextOrder = state.nextOrder,
-                onDeedClick = viewModel::completeDeed,
             )
         }
         item {
@@ -265,16 +265,24 @@ private fun SosButton(onClick: () -> Unit) {
                 .semantics { role = Role.Button }
                 .clickable(onClick = onClick),
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxSize(),
+            ) {
                 Text(
                     text = "SOS",
                     style = NoonoType.Title,
                     color = Color.White,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
                     text = "переждать волну",
                     style = NoonoType.Caption2,
                     color = Color.White.copy(alpha = 0.65f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -282,7 +290,54 @@ private fun SosButton(onClick: () -> Unit) {
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// 3. Доблесть за сегодня
+// 3. Утренняя клятва — единственный ручной подвиг (чек-ин дня)
+// ──────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun OathBlock(oathGiven: Boolean, onOath: () -> Unit) {
+    NoonoSection("Утренняя клятва") {
+        if (!oathGiven) {
+            NoonoPrimaryButton(
+                text = "Дать клятву",
+                onClick = onOath,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Ручной чек-ин дня: отметь, что ты в строю. +10 Доблести.",
+                style = NoonoType.Caption2,
+                color = NoonoPalette.SteelDim,
+            )
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clip(CircleShape)
+                        .background(NoonoPalette.Success.copy(alpha = 0.2f))
+                        .border(1.5.dp, NoonoPalette.Success, CircleShape),
+                ) {
+                    Box(
+                        Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(NoonoPalette.Success),
+                    )
+                }
+                Spacer(Modifier.size(12.dp))
+                Text(
+                    text = "Клятва дана · +10 Доблести",
+                    style = NoonoType.Body,
+                    color = NoonoPalette.Steel,
+                )
+            }
+        }
+    }
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 4. Доблесть за сегодня: прогресс + автоматические подвиги (только просмотр)
 // ──────────────────────────────────────────────────────────────────────
 
 @Composable
@@ -290,9 +345,7 @@ private fun ValourCard(
     valourToday: Int,
     valourTarget: Int,
     deeds: List<com.noono.app.data.app.entity.DailyDeedEntity>,
-    nextDeed: DailyDeedType?,
     nextOrder: String?,
-    onDeedClick: (DailyDeedType) -> Unit,
 ) {
     NoonoSection("Доблесть сегодня") {
         Row(
@@ -318,24 +371,15 @@ private fun ValourCard(
 
         Spacer(Modifier.height(12.dp))
 
-        // Все 5 подвигов из enum; выполненность — из БД.
-        DailyDeedType.entries.forEach { type ->
-            val completed = deeds.any { it.type == type && it.completed }
-            DeedRow(
-                type = type,
-                completed = completed,
-                onClick = { if (!completed) onDeedClick(type) },
-            )
-        }
+        // Автоматические подвиги: начисляются сами (SOS, дневник, разбор
+        // срыва, ночь без срыва) — здесь только статус, без тапов.
+        DailyDeedType.entries
+            .filter { it != DailyDeedType.MORNING_OATH }
+            .forEach { type ->
+                val completed = deeds.any { it.type == type && it.completed }
+                AutoDeedRow(type = type, completed = completed)
+            }
 
-        nextDeed?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Далее: ${it.displayName} · +${it.valour}",
-                style = NoonoType.Caption2,
-                color = NoonoPalette.SteelDim,
-            )
-        }
         nextOrder?.let {
             Spacer(Modifier.height(4.dp))
             Text(
@@ -348,19 +392,16 @@ private fun ValourCard(
 }
 
 @Composable
-private fun DeedRow(
+private fun AutoDeedRow(
     type: DailyDeedType,
     completed: Boolean,
-    onClick: () -> Unit,
 ) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 4.dp),
+            .padding(vertical = 6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Отметка — нарисованный кружок, а не символ: чище, элегантнее.
@@ -395,7 +436,7 @@ private fun DeedRow(
                     color = if (completed) NoonoPalette.Steel else NoonoPalette.Ink,
                 )
                 Text(
-                    text = "+${type.valour}",
+                    text = if (completed) "+${type.valour} · выполнен" else "${type.description} · авто",
                     style = NoonoType.Caption2,
                     color = NoonoPalette.SteelDim,
                 )
