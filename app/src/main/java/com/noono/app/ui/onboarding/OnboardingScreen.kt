@@ -1,14 +1,8 @@
 package com.noono.app.ui.onboarding
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,20 +24,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -58,30 +48,38 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.noono.app.R
+import com.noono.app.ui.components.NoonoCard
+import com.noono.app.ui.components.NoonoChip
+import com.noono.app.ui.components.NoonoHeraldicDivider
+import com.noono.app.ui.components.NoonoLargeTitle
+import com.noono.app.ui.components.NoonoPrimaryButton
+import com.noono.app.ui.components.NoonoSecondaryButton
+import com.noono.app.ui.components.NoonoSectionLabel
+import com.noono.app.ui.palette.NoonoDimens
 import com.noono.app.ui.palette.NoonoPalette
+import com.noono.app.ui.palette.NoonoType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
- * Экран онбординга — 3 страницы.
+ * Экран онбординга — 3 страницы, стиль «боевая сталь».
  *
  * Страницы:
- *  0. 🧠 Наука — КПТ, urge surfing, HRT, дофамин, relapse prevention
- *  1. 🔒 Приватность — честно: что локально, что уходит (DNS-резолверу)
- *  2. 📅 Дата старта + напоминание + PIN + маскировка + обязательное согласие
+ *  0. Наука — КПТ, urge surfing, HRT, дофамин, relapse prevention
+ *  1. Приватность — честно: что локально, что уходит (DNS-резолверу)
+ *  2. Дата старта + напоминание + PIN + маскировка + обязательное согласие
  *
  * Навигация на Home происходит НЕ здесь: completeOnboarding()/skipOnboarding()
  * пишут флаг в DataStore, и NoonoApp пересоздаёт NavHost со стартом на Home.
@@ -100,18 +98,6 @@ fun OnboardingScreen(
     var consentGiven by remember { mutableStateOf(false) }
     var pin by remember { mutableStateOf("") }
 
-    val pageGradients = listOf(
-        Brush.verticalGradient(
-            colors = listOf(NoonoPalette.Burgundy.copy(alpha = 0.4f), NoonoPalette.Background),
-        ),
-        Brush.verticalGradient(
-            colors = listOf(NoonoPalette.DeepBlue.copy(alpha = 0.3f), NoonoPalette.Background),
-        ),
-        Brush.verticalGradient(
-            colors = listOf(NoonoPalette.Bronze.copy(alpha = 0.2f), NoonoPalette.Background),
-        ),
-    )
-
     Surface(modifier = Modifier.fillMaxSize(), color = NoonoPalette.Background) {
         Column(Modifier.fillMaxSize()) {
             PageIndicators(
@@ -129,10 +115,9 @@ fun OnboardingScreen(
                     .fillMaxWidth(),
             ) { page ->
                 when (page) {
-                    0 -> OnboardingPageScience(gradient = pageGradients[0])
-                    1 -> OnboardingPagePrivacy(gradient = pageGradients[1])
+                    0 -> OnboardingPageScience()
+                    1 -> OnboardingPagePrivacy()
                     2 -> OnboardingPageStartDate(
-                        gradient = pageGradients[2],
                         selectedDate = selectedDate,
                         onDateSelected = { selectedDate = it },
                         reminderEnabled = reminderEnabled,
@@ -186,9 +171,10 @@ fun OnboardingScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 24.dp),
+                        .padding(horizontal = NoonoDimens.ScreenPadding, vertical = 24.dp),
                 ) {
-                    Button(
+                    NoonoPrimaryButton(
+                        text = "Начать путь",
                         onClick = {
                             viewModel.completeOnboarding(
                                 startDate = selectedDate.format(DateTimeFormatter.ISO_LOCAL_DATE),
@@ -203,25 +189,14 @@ fun OnboardingScreen(
                             )
                         },
                         enabled = consentGiven, // согласие — обязательное условие
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = NoonoPalette.Gold,
-                            contentColor = Color(0xFF1A1A1A),
-                            disabledContainerColor = NoonoPalette.Steel.copy(alpha = 0.2f),
-                            disabledContentColor = NoonoPalette.Steel.copy(alpha = 0.5f),
-                        ),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                    ) {
-                        Text("⚔ Начать путь", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    }
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     if (!consentGiven) {
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = "Чтобы начать, подтверди согласие выше",
-                            fontSize = 12.sp,
-                            color = NoonoPalette.Steel.copy(alpha = 0.6f),
+                            style = NoonoType.Caption2,
+                            color = NoonoPalette.SteelDim,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -243,21 +218,21 @@ private fun PageIndicators(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        horizontalArrangement = Arrangement.Center, // было Start — точки уезжали влево
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
     ) {
         repeat(totalPages) { index ->
             Box(
                 modifier = Modifier
-                    .padding(6.dp) // тап-зона/визуальный отступ
+                    .padding(6.dp)
                     .size(if (index == currentPage) 10.dp else 8.dp)
                     .clip(CircleShape)
                     .background(
                         color = if (index == currentPage) {
                             NoonoPalette.Gold
                         } else {
-                            NoonoPalette.Steel.copy(alpha = 0.3f)
+                            NoonoPalette.SteelDim.copy(alpha = 0.4f)
                         },
                     ),
             )
@@ -281,83 +256,68 @@ private fun NavigationButtons(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 20.dp),
+            .padding(horizontal = NoonoDimens.ScreenPadding, vertical = 20.dp),
     ) {
         if (currentPage > 0) {
-            OutlinedButton(
-                onClick = onPrevious,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = NoonoPalette.Steel),
-                border = BorderStroke(1.dp, NoonoPalette.Steel.copy(alpha = 0.3f)),
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Text("← Назад", fontSize = 13.sp)
-            }
+            NoonoSecondaryButton(text = "Назад", onClick = onPrevious)
         } else {
             Spacer(modifier = Modifier.height(1.dp))
         }
 
-        TextButton(onClick = onNext) {
-            Text("Далее →", color = NoonoPalette.Gold, fontSize = 14.sp)
-        }
+        NoonoPrimaryButton(text = "Далее", onClick = onNext)
 
         if (currentPage < 2) {
-            // Тап-зона ≥48dp через TextButton
-            TextButton(onClick = onSkip) {
-                Text(
-                    "Пропустить",
-                    color = NoonoPalette.Steel.copy(alpha = 0.6f),
-                    fontSize = 13.sp,
-                )
-            }
+            NoonoChip(label = "Пропустить", selected = false, onClick = onSkip)
         }
     }
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// Страница 0: Наука 🧠
+// Страница 0: Наука
 // ──────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun OnboardingPageScience(gradient: Brush) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxSize().background(gradient))
+private fun OnboardingPageScience() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = NoonoDimens.ScreenPadding),
+    ) {
+        PageEmblem()
+        Spacer(Modifier.height(20.dp))
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 32.dp),
-        ) {
-            PulsingIcon(symbol = "🧠", size = 80.dp)
-            Spacer(Modifier.height(24.dp))
+        NoonoLargeTitle(text = "Твой щит — наука")
+        Text(
+            text = "Пять инструментов, которые работают, пока сила воли отдыхает.",
+            style = NoonoType.Callout,
+            color = NoonoPalette.SteelDim,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(14.dp))
+        NoonoHeraldicDivider(
+            modifier = Modifier.padding(horizontal = 48.dp),
+        )
+        Spacer(Modifier.height(18.dp))
 
-            Text(
-                text = "Твой щит — наука",
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Gold,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(16.dp))
-
+        NoonoCard(modifier = Modifier.fillMaxWidth()) {
             SciencePoint("КПТ", "Карточка срыва по схеме ABC: триггер → мысль → действие")
             SciencePoint("Urge Surfing", "Тяга — это волна. Её можно переждать, не сдаваясь")
             SciencePoint("HRT", "Тягу перебивает конкурирующее действие: прогулка, холодный душ, 20 отжиманий")
             SciencePoint("Дофамин", "Восстановление системы вознаграждения — шаг за шагом")
             SciencePoint("Relapse Prevention", "Срыв — это ранение в бою, а не позор")
-
-            Spacer(Modifier.height(20.dp))
-
-            Text(
-                text = "Каждый рыцарь знает: враг — не ты, а ловушки мозга",
-                fontSize = 13.sp,
-                color = NoonoPalette.Steel,
-                textAlign = TextAlign.Center,
-                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-            )
         }
+
+        Spacer(Modifier.height(18.dp))
+
+        Text(
+            text = "Каждый рыцарь знает: враг — не ты, а ловушки мозга",
+            style = NoonoType.Caption,
+            color = NoonoPalette.SteelDim,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -380,71 +340,66 @@ private fun SciencePoint(title: String, description: String) {
         Column {
             Text(
                 text = title,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Steel,
+                style = NoonoType.Callout,
+                color = NoonoPalette.Ink,
             )
             Text(
                 text = description,
-                fontSize = 12.sp,
-                color = NoonoPalette.Steel.copy(alpha = 0.7f),
+                style = NoonoType.Caption2,
+                color = NoonoPalette.SteelDim,
             )
         }
     }
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// Страница 1: Приватность 🔒 (честная версия)
+// Страница 1: Приватность (честная версия)
 // ──────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun OnboardingPagePrivacy(gradient: Brush) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxSize().background(gradient))
+private fun OnboardingPagePrivacy() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = NoonoDimens.ScreenPadding),
+    ) {
+        PageEmblem()
+        Spacer(Modifier.height(20.dp))
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 32.dp),
-        ) {
-            PulsingIcon(symbol = "🔒", size = 80.dp)
-            Spacer(Modifier.height(24.dp))
+        NoonoLargeTitle(text = "Дневник не покидает устройство")
+        Spacer(Modifier.height(14.dp))
+        NoonoHeraldicDivider(
+            modifier = Modifier.padding(horizontal = 48.dp),
+        )
+        Spacer(Modifier.height(18.dp))
 
-            Text(
-                text = "Дневник не покидает устройство",
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Gold,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(16.dp))
-
+        NoonoCard(modifier = Modifier.fillMaxWidth()) {
             // Честно: что защищено локально
             PrivacyPoint(icon = "✓", text = "Нет регистрации, аккаунтов, облаков", isPositive = true)
             PrivacyPoint(icon = "✓", text = "Дневник, срывы и статистика — только в локальной базе на устройстве", isPositive = true)
+            PrivacyPoint(icon = "✓", text = "База шифруется SQLCipher, ключ — в Android Keystore", isPositive = true)
             PrivacyPoint(icon = "✓", text = "Нет аналитики, трекеров, сторонних SDK", isPositive = true)
             PrivacyPoint(icon = "✓", text = "Резервное копирование в облако запрещено", isPositive = true)
-            PrivacyPoint(icon = "✓", text = "Вход по PIN (биометрия — в следующем обновлении)", isPositive = true)
+            PrivacyPoint(icon = "✓", text = "Вход по PIN или биометрии", isPositive = true)
             // Честно: единственное, что уходит наружу при активном блокировщике
             PrivacyPoint(
                 icon = "•",
                 text = "При включённом блокировщике DNS-запросы уходят выбранному резолверу (по умолчанию Cloudflare 1.1.1.1) — как у любого VPN-блокировщика. Твои записи — никогда.",
                 isPositive = false,
             )
-
-            Spacer(Modifier.height(20.dp))
-
-            Text(
-                text = "Твои данные — как в крепости. Ключ только у тебя.",
-                fontSize = 13.sp,
-                color = NoonoPalette.Steel,
-                textAlign = TextAlign.Center,
-                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-            )
         }
+
+        Spacer(Modifier.height(18.dp))
+
+        Text(
+            text = "Твои данные — как в крепости. Ключ только у тебя.",
+            style = NoonoType.Caption,
+            color = NoonoPalette.SteelDim,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -460,25 +415,23 @@ private fun PrivacyPoint(icon: String, text: String, isPositive: Boolean) {
         // Иконка, а не только цвет — для доступности (дальтоники)
         Text(
             text = icon,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            color = if (isPositive) NoonoPalette.Success else NoonoPalette.Steel.copy(alpha = 0.7f),
+            style = NoonoType.Callout,
+            color = if (isPositive) NoonoPalette.Success else NoonoPalette.Steel,
         )
         Text(
             text = text,
-            fontSize = 13.sp,
-            color = if (isPositive) NoonoPalette.Steel else NoonoPalette.Steel.copy(alpha = 0.7f),
+            style = NoonoType.Callout,
+            color = if (isPositive) NoonoPalette.Steel else NoonoPalette.SteelDim,
         )
     }
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// Страница 2: Дата старта 📅
+// Страница 2: Дата старта
 // ──────────────────────────────────────────────────────────────────────
 
 @Composable
 private fun OnboardingPageStartDate(
-    gradient: Brush,
     selectedDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
     reminderEnabled: Boolean,
@@ -492,72 +445,57 @@ private fun OnboardingPageStartDate(
     pin: String,
     onPinChanged: (String) -> Unit,
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxSize().background(gradient))
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = NoonoDimens.ScreenPadding, vertical = 8.dp),
+    ) {
+        NoonoLargeTitle(text = "Выбери дату начала")
+        Spacer(Modifier.height(14.dp))
 
-        // verticalScroll: на маленьких экранах контент обязан скроллиться
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 32.dp, vertical = 16.dp),
-        ) {
-            PulsingIcon(symbol = "📅", size = 64.dp)
-            Spacer(Modifier.height(16.dp))
+        DateSelector(selectedDate = selectedDate, onDateSelected = onDateSelected)
+        Spacer(Modifier.height(NoonoDimens.SectionSpacing))
 
-            Text(
-                text = "Выбери дату начала",
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoonoPalette.Gold,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(20.dp))
+        SettingToggle(
+            label = "Напоминание",
+            description = "Локальное уведомление в выбранное время",
+            checked = reminderEnabled,
+            onCheckedChanged = onReminderEnabledChanged,
+        )
 
-            DateSelector(selectedDate = selectedDate, onDateSelected = onDateSelected)
-            Spacer(Modifier.height(16.dp))
-
-            SettingToggle(
-                label = "Напоминание",
-                description = "Локальное уведомление в выбранное время",
-                checked = reminderEnabled,
-                onCheckedChanged = onReminderEnabledChanged,
-            )
-
-            if (reminderEnabled) {
-                Spacer(Modifier.height(8.dp))
-                TimeSelector(time = reminderTime, onTimeChanged = onReminderTimeChanged)
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            SettingToggle(
-                label = "Режим маскировки",
-                description = "Иконка и название «Заметки» (в следующем обновлении)",
-                checked = disguiseMode,
-                onCheckedChanged = onDisguiseModeChanged,
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            // PIN (опционально, 4–6 цифр)
-            PinInput(pin = pin, onPinChanged = onPinChanged)
-
-            Spacer(Modifier.height(20.dp))
-
-            ConsentCheckbox(checked = consentGiven, onCheckedChanged = onConsentGivenChanged)
-
-            Spacer(Modifier.height(12.dp))
-
-            Text(
-                text = "Первый шаг — самый смелый.",
-                fontSize = 13.sp,
-                color = NoonoPalette.Steel,
-                textAlign = TextAlign.Center,
-                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-            )
+        if (reminderEnabled) {
+            Spacer(Modifier.height(8.dp))
+            TimeSelector(time = reminderTime, onTimeChanged = onReminderTimeChanged)
         }
+
+        Spacer(Modifier.height(NoonoDimens.SectionSpacing))
+
+        SettingToggle(
+            label = "Режим маскировки",
+            description = "Иконка и название «Заметки» в лаунчере",
+            checked = disguiseMode,
+            onCheckedChanged = onDisguiseModeChanged,
+        )
+
+        Spacer(Modifier.height(NoonoDimens.SectionSpacing))
+
+        // PIN (опционально, 4–6 цифр)
+        PinInput(pin = pin, onPinChanged = onPinChanged)
+
+        Spacer(Modifier.height(NoonoDimens.SectionSpacing))
+
+        ConsentCheckbox(checked = consentGiven, onCheckedChanged = onConsentGivenChanged)
+
+        Spacer(Modifier.height(12.dp))
+
+        Text(
+            text = "Первый шаг — самый смелый.",
+            style = NoonoType.Caption,
+            color = NoonoPalette.SteelDim,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -569,36 +507,24 @@ private fun DateSelector(
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { showDialog = true },
+    NoonoCard(
+        onClick = { showDialog = true },
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(16.dp),
-        ) {
-            Text(
-                text = "Дата старта",
-                fontSize = 12.sp,
-                color = NoonoPalette.Steel,
-                fontWeight = FontWeight.Medium,
-            )
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            NoonoSectionLabel(text = "Дата старта")
             Spacer(Modifier.height(4.dp))
             Text(
                 text = selectedDate.format(
-                    DateTimeFormatter.ofPattern("dd MMMM yyyy", java.util.Locale.getDefault()),
+                    DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.getDefault()),
                 ),
-                fontSize = 16.sp,
+                style = NoonoType.Title,
                 color = NoonoPalette.Gold,
-                fontWeight = FontWeight.Bold,
             )
             Text(
                 text = "нажми для выбора",
-                fontSize = 11.sp,
-                color = NoonoPalette.Steel.copy(alpha = 0.5f),
+                style = NoonoType.Caption2,
+                color = NoonoPalette.SteelDim,
             )
         }
     }
@@ -651,35 +577,22 @@ private fun TimeSelector(
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { showDialog = true },
+    NoonoCard(
+        onClick = { showDialog = true },
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(16.dp),
-        ) {
-            Text(
-                text = "Время напоминания",
-                fontSize = 12.sp,
-                color = NoonoPalette.Steel,
-                fontWeight = FontWeight.Medium,
-            )
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            NoonoSectionLabel(text = "Время напоминания")
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "%02d:%02d".format(time.first, time.second),
-                fontSize = 16.sp,
+                style = NoonoType.Title,
                 color = NoonoPalette.Gold,
-                fontWeight = FontWeight.Bold,
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
             )
             Text(
                 text = "нажми для выбора",
-                fontSize = 11.sp,
-                color = NoonoPalette.Steel.copy(alpha = 0.5f),
+                style = NoonoType.Caption2,
+                color = NoonoPalette.SteelDim,
             )
         }
     }
@@ -715,41 +628,29 @@ private fun PinInput(
     pin: String,
     onPinChanged: (String) -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "PIN для входа",
-                fontSize = 14.sp,
-                color = NoonoPalette.Steel,
-                fontWeight = FontWeight.Medium,
-            )
-            Text(
-                text = "4–6 цифр. Необязательно, но надёжно закрывает дневник от чужих глаз.",
-                fontSize = 11.sp,
-                color = NoonoPalette.Steel.copy(alpha = 0.6f),
-            )
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                value = pin,
-                onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) onPinChanged(it) },
-                placeholder = { Text("····") },
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = NoonoPalette.Gold,
-                    unfocusedBorderColor = NoonoPalette.Steel.copy(alpha = 0.4f),
-                    cursorColor = NoonoPalette.Gold,
-                    focusedTextColor = NoonoPalette.Gold,
-                    unfocusedTextColor = NoonoPalette.Steel,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "PIN для входа",
+            style = NoonoType.Headline,
+            color = NoonoPalette.Ink,
+        )
+        Text(
+            text = "4–6 цифр. Необязательно, но надёжно закрывает дневник от чужих глаз.",
+            style = NoonoType.Caption2,
+            color = NoonoPalette.SteelDim,
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = pin,
+            onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) onPinChanged(it) },
+            placeholder = { Text("····") },
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+            singleLine = true,
+            textStyle = NoonoType.Headline,
+            colors = fieldColors(),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -760,35 +661,33 @@ private fun SettingToggle(
     checked: Boolean,
     onCheckedChanged: (Boolean) -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Surface),
-        shape = RoundedCornerShape(12.dp),
+    NoonoCard(
+        onClick = { onCheckedChanged(!checked) },
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = label,
-                    fontSize = 14.sp,
-                    color = NoonoPalette.Steel,
-                    fontWeight = FontWeight.Medium,
+                    style = NoonoType.Callout,
+                    color = NoonoPalette.Ink,
                 )
                 Text(
                     text = description,
-                    fontSize = 11.sp,
-                    color = NoonoPalette.Steel.copy(alpha = 0.6f),
+                    style = NoonoType.Caption2,
+                    color = NoonoPalette.SteelDim,
                 )
             }
             Switch(
                 checked = checked,
                 onCheckedChange = onCheckedChanged,
-                colors = androidx.compose.material3.SwitchDefaults.colors(
+                colors = SwitchDefaults.colors(
                     checkedTrackColor = NoonoPalette.Gold,
-                    uncheckedTrackColor = NoonoPalette.Steel.copy(alpha = 0.3f),
+                    uncheckedTrackColor = NoonoPalette.SurfaceVariant,
                     checkedThumbColor = NoonoPalette.Surface,
                     uncheckedThumbColor = NoonoPalette.Steel,
                 ),
@@ -802,33 +701,49 @@ private fun ConsentCheckbox(
     checked: Boolean,
     onCheckedChanged: (Boolean) -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NoonoPalette.Burgundy.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, NoonoPalette.Burgundy.copy(alpha = 0.5f)),
-        modifier = Modifier.fillMaxWidth(),
+    // Согласие — в боевой раме бордо: это единственное «опасное» действие онбординга.
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(NoonoDimens.CardRadius))
+            .background(NoonoPalette.Burgundy.copy(alpha = 0.15f))
+            .border(1.dp, NoonoPalette.Burgundy.copy(alpha = 0.5f), RoundedCornerShape(NoonoDimens.CardRadius))
+            .clickable { onCheckedChanged(!checked) } // тап по всей карточке
+            .padding(NoonoDimens.CardPadding),
     ) {
         Row(
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onCheckedChanged(!checked) } // тап по всей карточке
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Checkbox(
-                checked = checked,
-                onCheckedChange = onCheckedChanged,
-                colors = androidx.compose.material3.CheckboxDefaults.colors(
-                    checkedColor = NoonoPalette.Gold,
-                    uncheckedColor = NoonoPalette.Steel,
-                ),
-            )
+            // Отметка — нарисованный квадрат со вставкой, без эмодзи.
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(20.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(
+                        if (checked) NoonoPalette.Gold else Color.Transparent,
+                    )
+                    .border(
+                        1.5.dp,
+                        if (checked) NoonoPalette.Gold else NoonoPalette.Steel,
+                        RoundedCornerShape(5.dp),
+                    ),
+            ) {
+                if (checked) {
+                    Text(
+                        text = "✓",
+                        style = NoonoType.Callout,
+                        color = NoonoPalette.Background,
+                    )
+                }
+            }
+            Spacer(Modifier.size(12.dp))
             Text(
                 text = "Я устанавливаю на СВОЁ устройство для самоконтроля",
-                fontSize = 13.sp,
-                color = NoonoPalette.Steel,
-                fontWeight = FontWeight.Medium,
+                style = NoonoType.Callout,
+                color = NoonoPalette.Ink,
             )
         }
     }
@@ -838,35 +753,33 @@ private fun ConsentCheckbox(
 // Утилитарные composables
 // ──────────────────────────────────────────────────────────────────────
 
-/** Пульсирующая иконка-эмодзи (scale 1.0 → 1.15 → 1.0). */
+/** Геральдическая эмблема страницы: стальной щит в золотом ободе. */
 @Composable
-private fun PulsingIcon(
-    symbol: String,
-    size: androidx.compose.ui.unit.Dp,
-) {
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val scale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "scale",
-    )
-
+private fun PageEmblem() {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(size)
-            .scale(scale)
+            .size(88.dp)
             .clip(CircleShape)
-            .background(NoonoPalette.Surface.copy(alpha = 0.5f))
-            .border(
-                border = BorderStroke(2.dp, NoonoPalette.Gold.copy(alpha = 0.4f)),
-                shape = CircleShape,
-            ),
+            .background(NoonoPalette.Surface)
+            .border(1.dp, NoonoPalette.Gold.copy(alpha = 0.5f), CircleShape),
     ) {
-        Text(text = symbol, fontSize = (size.value * 0.5).sp)
+        Icon(
+            painter = painterResource(R.drawable.ic_shield),
+            contentDescription = null,
+            tint = NoonoPalette.Gold,
+            modifier = Modifier.size(44.dp),
+        )
     }
 }
+
+@Composable
+private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = NoonoPalette.Gold,
+    unfocusedBorderColor = NoonoPalette.HairlineStrong,
+    focusedTextColor = NoonoPalette.Ink,
+    unfocusedTextColor = NoonoPalette.Ink,
+    focusedPlaceholderColor = NoonoPalette.SteelDim,
+    unfocusedPlaceholderColor = NoonoPalette.SteelDim,
+    cursorColor = NoonoPalette.Gold,
+)
