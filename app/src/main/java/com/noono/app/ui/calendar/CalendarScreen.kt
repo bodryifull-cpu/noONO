@@ -111,9 +111,13 @@ fun CalendarScreen(
                                 modifier = Modifier.weight(1f),
                             )
                         }
-                        // Последняя строка может быть короче 7 — добиваем пустыми.
+                        // Последняя строка может быть короче 7 — добиваем такими же ячейками.
                         repeat(7 - week.size) {
-                            Spacer(Modifier.weight(1f))
+                            Box(
+                                Modifier
+                                    .weight(1f)
+                                    .aspectRatio(0.9f),
+                            )
                         }
                     }
                     Spacer(Modifier.height(2.dp))
@@ -168,8 +172,19 @@ private fun DayCellView(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val dayNumber = cell.dayOfMonth ?: return
+    val dayNumber = cell.dayOfMonth
     val clickable = !cell.isFuture
+
+    // Пустая ячейка ОБЯЗАНА занимать место: иначе в строке остаётся один
+    // ребёнок и aspectRatio растягивает его на всю ширину недели.
+    if (dayNumber == null) {
+        Box(
+            modifier = modifier
+                .aspectRatio(0.9f)
+                .padding(vertical = 6.dp),
+        )
+        return
+    }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
