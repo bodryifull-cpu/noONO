@@ -56,6 +56,8 @@
     <!-- Ежедневное напоминание чек-ина -->
     <string name="reminder_title">Вечерний чек-ин</string>
     <string name="reminder_text">Как прошёл день? Отметь его, пока память свежа.</string>
+    <string name="reminder_morning_title">Утренняя клятва</string>
+    <string name="reminder_morning_text">Не забудь дать утреннюю клятву — день уже идёт.</string>
     <string name="reminder_channel_name">Ежедневный чек-ин</string>
     <string name="reminder_channel_desc">Локальное напоминание отметить день. Ничего не уходит наружу.</string>
 </resources>

@@ -150,15 +150,28 @@ class BlockerVpnService : VpnService() {
                 if (n <= 0) continue
 
                 val packet = buffer.copyOf(n)
-                val decision = PacketProcessor.decide(packet) { domain ->
-                    val block = blacklist.shouldBlock(domain)
-                    if (block) {
-                        val newCount = blockedCount.incrementAndGet()
-                        // Логируем попытку + уведомляем контроллер (UI).
-                        controller.logAccessAttempt(domain, blocked = true, queryType = 1)
-                        publishRunningTick(newCount)
+                // КРИТИЧНО: одно исключение на пакете НЕ должно убивать цикл.
+                // Иначе сервис продолжает «работать» (foreground, state=Running),
+                // но ничего не обрабатывает — снаружи это выглядит как
+                // «заблокировался весь интернет, счётчик замер».
+                val decision = try {
+                    PacketProcessor.decide(packet) { domain ->
+                        val block = blacklist.shouldBlock(domain)
+                        if (block) {
+                            runCatching {
+                                val newCount = blockedCount.incrementAndGet()
+                                // Логируем попытку + уведомляем контроллер (UI).
+                                controller.logAccessAttempt(domain, blocked = true, queryType = 1)
+                                publishRunningTick(newCount)
+                            }.onFailure { e ->
+                                Log.w(TAG, "block bookkeeping failed: ${e.message}")
+                            }
+                        }
+                        block
                     }
-                    block
+                } catch (e: Exception) {
+                    Log.w(TAG, "decide() failed on packet: ${e.message}")
+                    continue
                 }
 
                 when (decision) {
@@ -171,21 +184,25 @@ class BlockerVpnService : VpnService() {
                         }
                     }
                     is Decision.Forward -> {
-                        // Форвардим upstream'у и пишем ответ обратно в туннель.
-                        val resp = forwarder.forwardRequest(decision.rawDnsPayload)
-                        if (resp != null) {
-                            // Для прототипа — упрощённая запись без пересборки IP-заголовка.
-                            // Полноценный форвард требует сохранения src/dst IP из исходного
-                            // пакета; в v1.0 расширим PacketProcessor.forward() до
-                            // (rawIpHeader, rawDnsPayload) → ByteArray.
-                            // Пока — пишем только DNS-payload как есть (минимально,
-                            // работает в большинстве тестовых сценариев).
-                            try {
-                                outStream.write(resp)
-                                outStream.flush()
-                            } catch (e: IOException) {
-                                Log.w(TAG, "Failed to write forward response: ${e.message}")
+                        // Форвардим upstream'у и пишем ответ обратно в туннель
+                        // С ОБЯЗАТЕЛЬНОЙ IP+UDP-обёрткой (buildResponse):
+                        // голый DNS-payload ОС молча дропает.
+                        val resp = try {
+                            forwarder.forwardRequest(decision.rawDnsPayload)
+                        } catch (e: Exception) {
+                            Log.w(TAG, "upstream forward failed: ${e.message}")
+                            null
+                        }
+                        try {
+                            if (resp != null) {
+                                outStream.write(decision.buildResponse(resp))
+                            } else {
+                                // upstream молчит → быстрый SERVFAIL вместо таймаута.
+                                outStream.write(decision.servFailResponse)
                             }
+                            outStream.flush()
+                        } catch (e: IOException) {
+                            Log.w(TAG, "Failed to write forward response: ${e.message}")
                         }
                     }
                     Decision.Drop -> {

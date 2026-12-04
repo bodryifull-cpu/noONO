@@ -148,13 +148,23 @@ class VpnController @Inject constructor(
     /** Логировать попытку доступа. Используется из BlockerVpnService. */
     internal fun logAccessAttempt(domain: String, blocked: Boolean, queryType: Int) {
         // Запись идёт не на UI-потоке. Room сам сериализует insert'ы.
-        blockerDao.insertAttempt(
-            AccessAttemptEntity(
-                domain = domain,
-                timestamp = System.currentTimeMillis(),
-                blocked = blocked,
-                queryType = queryType,
+        // runCatching обязателен: любая ошибка БД НЕ должна убивать
+        // пакетный цикл VPN (иначе «умирал» весь блокировщик молча).
+        runCatching {
+            blockerDao.insertAttempt(
+                AccessAttemptEntity(
+                    domain = domain,
+                    timestamp = System.currentTimeMillis(),
+                    blocked = blocked,
+                    queryType = queryType,
+                )
             )
-        )
+        }.onFailure { e ->
+            android.util.Log.w(TAG, "Failed to log access attempt: ${e.message}")
+        }
+    }
+
+    companion object {
+        private const val TAG = "VpnController"
     }
 }

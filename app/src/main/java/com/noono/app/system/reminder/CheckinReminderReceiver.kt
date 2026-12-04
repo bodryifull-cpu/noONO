@@ -40,17 +40,23 @@ class CheckinReminderReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        // Утренняя клятва — отдельный текст; вечерний чек-ин — прежний.
+        val isMorning = intent.action == CheckinReminderScheduler.ACTION_MORNING
+        val titleRes = if (isMorning) R.string.reminder_morning_title else R.string.reminder_title
+        val textRes = if (isMorning) R.string.reminder_morning_text else R.string.reminder_text
+        val notificationId = if (isMorning) NOTIFICATION_ID_MORNING else NOTIFICATION_ID
+
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle(context.getString(R.string.reminder_title))
-            .setContentText(context.getString(R.string.reminder_text))
+            .setContentTitle(context.getString(titleRes))
+            .setContentText(context.getString(textRes))
             .setContentIntent(openIntent)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
 
         runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            NotificationManagerCompat.from(context).notify(notificationId, notification)
         }
     }
 
@@ -68,5 +74,6 @@ class CheckinReminderReceiver : BroadcastReceiver() {
     companion object {
         const val CHANNEL_ID = "daily_checkin"
         private const val NOTIFICATION_ID = 100
+        private const val NOTIFICATION_ID_MORNING = 101
     }
 }

@@ -17,8 +17,26 @@ import java.nio.ByteOrder
  */
 internal sealed class Decision {
     data class Block(val responsePacket: ByteArray) : Decision()
-    /** Форвардить DNS-запрос upstream-серверу. [rawDnsPayload] — байты DNS-сообщения. */
-    data class Forward(val rawDnsPayload: ByteArray) : Decision()
+
+    /**
+     * Форвардить DNS-запрос upstream-серверу.
+     *
+     * @param rawDnsPayload байты DNS-сообщения — то, что уходит upstream'у.
+     * @param buildResponse оборачивает DNS-ОТВЕТ upstream'а в корректный
+     *        IP+UDP-пакет (src/dst меняются местами, checksum'ы считаются).
+     *        Без этой обёртки ответ нельзя писать в туннель — ОС ждёт
+     *        полноценный IP-пакет, а голый DNS-payload молча дропает
+     *        (это и был баг «не работают все сайты»).
+     * @param servFailResponse готовый SERVFAIL в IP+UDP-обёртке — отдаём,
+     *        если upstream не ответил (клиент получает быстрый отказ
+     *        вместо таймаута).
+     */
+    data class Forward(
+        val rawDnsPayload: ByteArray,
+        val buildResponse: (ByteArray) -> ByteArray,
+        val servFailResponse: ByteArray,
+    ) : Decision()
+
     object Drop : Decision()
 }
 
@@ -118,8 +136,18 @@ internal object PacketProcessor {
             val nxResp = DnsPacketCodec.buildNxDomainResponse(message)
             Decision.Block(buildUdpResponse(raw, headerLen, srcAddr, dstAddr, srcPort, dstPort, nxResp))
         } else {
-            // Не заблокировано → форвардим upstream'у.
-            Decision.Forward(dnsPayload)
+            // Не заблокировано → форвардим upstream'у. Сразу готовим
+            // обёртку для ответа и SERVFAIL на случай молчания upstream'а.
+            Decision.Forward(
+                rawDnsPayload = dnsPayload,
+                buildResponse = { upstreamResp ->
+                    buildUdpResponse(raw, headerLen, srcAddr, dstAddr, srcPort, dstPort, upstreamResp)
+                },
+                servFailResponse = buildUdpResponse(
+                    raw, headerLen, srcAddr, dstAddr, srcPort, dstPort,
+                    DnsPacketCodec.buildServFailResponse(message),
+                ),
+            )
         }
     }
 

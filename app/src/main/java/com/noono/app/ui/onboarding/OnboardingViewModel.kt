@@ -125,6 +125,8 @@ class OnboardingViewModel @Inject constructor(
             if (reminderTime != null) {
                 com.noono.app.system.reminder.CheckinReminderScheduler.schedule(context, reminderTime)
             }
+            // Утренняя клятва — всегда.
+            com.noono.app.system.reminder.CheckinReminderScheduler.scheduleMorning(context)
 
             // Последним — флаг: именно он переключает приложение на Home.
             dataStore.markCompleted()

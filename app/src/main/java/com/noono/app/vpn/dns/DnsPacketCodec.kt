@@ -185,6 +185,30 @@ object DnsPacketCodec {
         return buf.array()
     }
 
+    /**
+     * Собрать SERVFAIL-ответ (RCODE=2) на запрос [query] — отдаётся, когда
+     * upstream-резолвер не ответил. Эхо вопроса сохраняется, чтобы клиент
+     * смог сматчить ответ и быстро показать ошибку вместо таймаута.
+     */
+    fun buildServFailResponse(query: DnsMessage): ByteArray {
+        val buf = ByteBuffer.allocate(MAX_RESPONSE_SIZE).order(ByteOrder.BIG_ENDIAN)
+        buf.putShort(query.header.id.toShort())
+        buf.putShort(buildFlags(rcode = SERVFAIL_RCODE).toShort())
+        val question = query.question
+        buf.putShort((if (question != null) 1 else 0).toShort())
+        buf.putShort(0)
+        buf.putShort(0)
+        buf.putShort(0)
+        if (question != null) {
+            writeQName(buf, question.qName)
+            buf.putShort(question.qType.toShort())
+            buf.putShort(question.qClass.toShort())
+        }
+        val out = ByteArray(buf.position())
+        System.arraycopy(buf.array(), 0, out, 0, out.size)
+        return out
+    }
+
     private fun buildFlags(rcode: Int = NXDOMAIN_RCODE): Int {
         // Битовые поля FLAGS:
         //   QR (1)   = 1 (это ответ)
@@ -208,6 +232,7 @@ object DnsPacketCodec {
     }
 
     private const val NXDOMAIN_RCODE = 3
+    private const val SERVFAIL_RCODE = 2
     private const val MAX_RESPONSE_SIZE = 512 // typical max UDP DNS payload
     private val EMPTY = ByteArray(0)
 }

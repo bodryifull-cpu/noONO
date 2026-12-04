@@ -54,6 +54,8 @@ class NoonoApplication : Application() {
                 } else {
                     CheckinReminderScheduler.cancel(this@NoonoApplication)
                 }
+                // Утренняя клятва — всегда (отдельного тумблера нет).
+                CheckinReminderScheduler.scheduleMorning(this@NoonoApplication)
             }
         }
     }

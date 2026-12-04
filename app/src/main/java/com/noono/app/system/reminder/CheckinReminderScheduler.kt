@@ -19,7 +19,12 @@ import com.noono.app.data.app.repository.util.LocalDate
 object CheckinReminderScheduler {
 
     private const val REQUEST_CODE = 1_001
+    private const val REQUEST_CODE_MORNING = 1_002
     private const val ACTION = "com.noono.app.action.CHECKIN_REMINDER"
+    const val ACTION_MORNING = "com.noono.app.action.CHECKIN_REMINDER_MORNING"
+
+    /** Время утреннего напоминания о клятве. */
+    const val MORNING_TIME = "08:00"
 
     /**
      * Ближайший триггер для HH:mm: сегодня в это время, а если уже прошло —
@@ -41,7 +46,7 @@ object CheckinReminderScheduler {
 
     private val TIME_REGEX = Regex("""^([01]\d|2[0-3]):[0-5]\d$""")
 
-    /** Поставить ежедневное напоминание. Невалидное время — отменяет расписание. */
+    /** Поставить ежедневное вечернее напоминание. Невалидное время — отменяет расписание. */
     fun schedule(context: Context, time: String) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
             ?: return
@@ -49,27 +54,42 @@ object CheckinReminderScheduler {
             cancel(context)
             return
         }
-        val intent = pendingIntent(context)
-        // setInexactRepeating: RTC_WAKEUP будит устройство для уведомления.
         alarmManager.setInexactRepeating(
             AlarmManager.RTC_WAKEUP,
             trigger,
             AlarmManager.INTERVAL_DAY,
-            intent,
+            pendingIntent(context, ACTION, REQUEST_CODE),
+        )
+    }
+
+    /**
+     * Утреннее напоминание «не забудь дать утреннюю клятву» — всегда на
+     * [MORNING_TIME]. Ставится при старте приложения (часть ритуала
+     * самоконтроля, отдельного тумблера не требует).
+     */
+    fun scheduleMorning(context: Context) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+            ?: return
+        val trigger = nextTriggerMillis(MORNING_TIME) ?: return
+        alarmManager.setInexactRepeating(
+            AlarmManager.RTC_WAKEUP,
+            trigger,
+            AlarmManager.INTERVAL_DAY,
+            pendingIntent(context, ACTION_MORNING, REQUEST_CODE_MORNING),
         )
     }
 
     fun cancel(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
             ?: return
-        alarmManager.cancel(pendingIntent(context))
+        alarmManager.cancel(pendingIntent(context, ACTION, REQUEST_CODE))
     }
 
-    private fun pendingIntent(context: Context): PendingIntent {
-        val intent = Intent(context, CheckinReminderReceiver::class.java).setAction(ACTION)
+    private fun pendingIntent(context: Context, action: String, requestCode: Int): PendingIntent {
+        val intent = Intent(context, CheckinReminderReceiver::class.java).setAction(action)
         return PendingIntent.getBroadcast(
             context,
-            REQUEST_CODE,
+            requestCode,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
