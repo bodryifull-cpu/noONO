@@ -209,7 +209,7 @@ private fun TagsCard(
         ) {
             preset.forEach { tag ->
                 NoonoChip(
-                    label = tag,
+                    label = com.noono.app.data.app.rules.TriggerDictionary.displayName(tag),
                     selected = tag in tags,
                     onClick = { onToggleTag(tag) },
                 )

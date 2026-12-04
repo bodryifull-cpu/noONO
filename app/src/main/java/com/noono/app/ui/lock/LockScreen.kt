@@ -99,7 +99,7 @@ fun LockScreen(
                 color = NoonoPalette.Ink,
             )
             Text(
-                text = "Введи PIN, чтобы войти",
+                text = "Введи ПИН, чтобы войти",
                 style = NoonoType.Callout,
                 color = NoonoPalette.SteelDim,
             )
@@ -115,7 +115,7 @@ fun LockScreen(
                         error = false
                     }
                 },
-                label = { Text("PIN") },
+                label = { Text("ПИН") },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                 singleLine = true,
@@ -137,7 +137,7 @@ fun LockScreen(
             if (error) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Неверный PIN",
+                    text = "Неверный ПИН",
                     style = NoonoType.Caption,
                     color = NoonoPalette.Burgundy,
                 )

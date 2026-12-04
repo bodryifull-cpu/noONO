@@ -10,6 +10,7 @@ import androidx.navigation.navArgument
 import com.noono.app.ui.blocker.BlockerScreen
 import com.noono.app.ui.calendar.CalendarScreen
 import com.noono.app.ui.analytics.AnalyticsScreen
+import com.noono.app.ui.challenge.ChallengeScreen
 import com.noono.app.ui.day.DayScreen
 import com.noono.app.ui.diary.DiaryEntryScreen
 import com.noono.app.ui.diary.DiaryScreen
@@ -62,6 +63,9 @@ object NavDestinations {
 
     /** Настройки и безопасность. */
     const val SETTINGS = "settings"
+
+    /** Битва за щит (Hard Mode): математический челлендж на отключение. */
+    const val CHALLENGE = "challenge"
 }
 
 /**
@@ -136,7 +140,9 @@ fun NoonoNavHost(
         }
 
         composable(NavDestinations.BLOCKER) {
-            BlockerScreen()
+            BlockerScreen(
+                onNavigateToChallenge = { navController.navigate(NavDestinations.CHALLENGE) },
+            )
         }
 
         composable(NavDestinations.CALENDAR) {
@@ -180,6 +186,10 @@ fun NoonoNavHost(
 
         composable(NavDestinations.SETTINGS) {
             SettingsScreen()
+        }
+
+        composable(NavDestinations.CHALLENGE) {
+            ChallengeScreen(onDone = { navController.popBackStack() })
         }
     }
 }

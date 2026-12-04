@@ -22,6 +22,10 @@ data class BlockerUiState(
     val needsConsent: Boolean = true,
     val error: VpnController.Reason? = null,
     val isStarting: Boolean = false,
+    /** Hard Mode «Битва за щит» включён: отключение через челлендж. */
+    val hardModeEnabled: Boolean = true,
+    /** Щит опущен победой в битве до этого момента (0 = не на паузе). */
+    val pauseUntil: Long = 0L,
 )
 
 /**
@@ -30,6 +34,7 @@ data class BlockerUiState(
  */
 @HiltViewModel
 class BlockerViewModel @Inject constructor(
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val controller: VpnController,
     private val consentRepository: ConsentRepository,
 ) : ViewModel() {
@@ -41,13 +46,17 @@ class BlockerViewModel @Inject constructor(
         controller.state,
         _consentGiven,
         _isStarting,
-    ) { state, consent, starting ->
+        com.noono.app.system.hardmode.HardModeStore.isEnabledFlow(context),
+        com.noono.app.system.hardmode.HardModeStore.pauseUntilFlow(context),
+    ) { state, consent, starting, hardMode, pauseUntil ->
         BlockerUiState(
             running = state is VpnController.State.Running,
             blockedCount = (state as? VpnController.State.Running)?.blockedCount ?: 0,
             needsConsent = !consent,
             error = (state as? VpnController.State.Error)?.reason,
             isStarting = starting,
+            hardModeEnabled = hardMode,
+            pauseUntil = pauseUntil,
         )
     }.stateIn(
         scope = viewModelScope,

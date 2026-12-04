@@ -120,7 +120,7 @@ fun SettingsScreen(
                             pinError = null
                         }
                     },
-                    label = { Text(if (state.pinSet) "Новый PIN" else "PIN (4–6 цифр)") },
+                    label = { Text(if (state.pinSet) "Новый ПИН" else "ПИН (4–6 цифр)") },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                     singleLine = true,
@@ -135,7 +135,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(10.dp))
                 NoonoPrimaryButton(
-                    text = if (state.pinSet) "Сменить PIN" else "Установить PIN",
+                    text = if (state.pinSet) "Сменить ПИН" else "Установить ПИН",
                     onClick = {
                         pinError = viewModel.changePin(pinInput)
                         if (pinError == null) pinInput = ""
@@ -146,7 +146,7 @@ fun SettingsScreen(
                 if (state.pinSet) {
                     Spacer(Modifier.height(8.dp))
                     NoonoSecondaryButton(
-                        text = "Убрать PIN",
+                        text = "Убрать ПИН",
                         onClick = viewModel::clearPin,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -160,13 +160,39 @@ fun SettingsScreen(
                 NoonoToggleRow(
                     title = "Вход по биометрии",
                     subtitle = if (state.biometricsAvailable) {
-                        "Отпечаток или лицо вместо PIN"
+                        "Отпечаток или лицо вместо ПИН-кода"
                     } else {
                         "На устройстве нет настроенной биометрии"
                     },
                     checked = state.biometricsEnabled,
                     enabled = state.biometricsAvailable,
                     onChange = viewModel::setBiometrics,
+                )
+            }
+
+            Spacer(Modifier.height(NoonoDimens.SectionSpacing))
+
+            // --- Тема -------------------------------------------------------------
+            NoonoCard(modifier = Modifier.fillMaxWidth()) {
+                NoonoToggleRow(
+                    title = "Светлая тема",
+                    subtitle = "Дневной вариант «боевой стали»",
+                    checked = state.lightTheme,
+                    enabled = true,
+                    onChange = viewModel::setLightTheme,
+                )
+            }
+
+            Spacer(Modifier.height(NoonoDimens.SectionSpacing))
+
+            // --- Битва за щит (Hard Mode) -----------------------------------------
+            NoonoCard(modifier = Modifier.fillMaxWidth()) {
+                NoonoToggleRow(
+                    title = "Битва за щит",
+                    subtitle = "Чтобы опустить блокировщик — реши 3 примера. Победа даёт 15 минут паузы.",
+                    checked = state.hardModeEnabled,
+                    enabled = true,
+                    onChange = viewModel::setHardMode,
                 )
             }
 
@@ -240,7 +266,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = "Удалит дни, срывы, тяги, дневник, ордена и накопители. " +
-                        "PIN и настройки сохранятся. Действие необратимо.",
+                        "ПИН и настройки сохранятся. Действие необратимо.",
                     style = NoonoType.Caption2,
                     color = NoonoPalette.SteelDim,
                 )

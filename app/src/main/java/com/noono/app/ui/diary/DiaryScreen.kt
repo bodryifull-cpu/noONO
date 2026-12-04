@@ -146,6 +146,7 @@ private fun DiaryEntryRow(entry: DiaryEntity) {
             .flatMap { it.split(',') }
             .map { it.trim() }
             .filter { it.isNotBlank() }
+            .map { com.noono.app.data.app.rules.TriggerDictionary.displayName(it) }
         if (tags.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
             Text(

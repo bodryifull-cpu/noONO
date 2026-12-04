@@ -43,6 +43,9 @@ class NoonoApplication : Application() {
 
         applicationScope.launch {
             runCatching {
+                // Тема — до первого кадра контента (сплэш читает палитру).
+                com.noono.app.system.theme.ThemeStore.applySaved(this@NoonoApplication)
+
                 val settings = settingsRepository.get()
                 DisguiseManager.setDisguised(
                     this@NoonoApplication,

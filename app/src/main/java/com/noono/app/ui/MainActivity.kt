@@ -62,10 +62,16 @@ class MainActivity : FragmentActivity() {
 fun NoonoApp(
     onboardingViewModel: OnboardingViewModel = hiltViewModel(),
     lockViewModel: LockViewModel = hiltViewModel(),
+    mainViewModel: MainViewModel = hiltViewModel(),
 ) {
     val onboardingCompleted by onboardingViewModel.onboardingCompleted
         .collectAsStateWithLifecycle()
     val pinSet by lockViewModel.pinSet.collectAsStateWithLifecycle()
+
+    // Автоподъём щита, если победная пауза «Битвы за щит» истекла.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        mainViewModel.resumeShieldIfPauseExpired()
+    }
 
     // Разблокировка живёт на время процесса; rememberSaveable переживает поворот.
     var unlocked by rememberSaveable { mutableStateOf(false) }

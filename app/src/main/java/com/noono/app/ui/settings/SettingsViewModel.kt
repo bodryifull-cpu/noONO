@@ -28,6 +28,10 @@ data class SettingsUiState(
     val biometricsAvailable: Boolean = false,
     val disguiseOn: Boolean = false,
     val reminderTime: String? = null,
+    /** Hard Mode «Битва за щит» (отключение блокировщика через примеры). */
+    val hardModeEnabled: Boolean = true,
+    /** Светлая тема. */
+    val lightTheme: Boolean = false,
     val working: Boolean = false,
     val doneMessage: String? = null,
 )
@@ -49,16 +53,21 @@ class SettingsViewModel @Inject constructor(
 
     private val pinRegex = Regex("""^\d{4,6}$""")
 
-    val uiState: StateFlow<SettingsUiState> = settingsRepository.observe()
-        .map { entity ->
-            SettingsUiState(
-                pinSet = entity?.pinHash != null,
-                biometricsEnabled = entity?.biometricsEnabled == true,
-                biometricsAvailable = BiometricGate.canAuthenticate(context),
-                disguiseOn = entity?.disguiseOn == true,
-                reminderTime = entity?.reminderTime,
-            )
-        }
+    val uiState: StateFlow<SettingsUiState> = kotlinx.coroutines.flow.combine(
+        settingsRepository.observe(),
+        com.noono.app.system.hardmode.HardModeStore.isEnabledFlow(context),
+        com.noono.app.system.theme.ThemeStore.isLightFlow(context),
+    ) { entity, hardMode, lightTheme ->
+        SettingsUiState(
+            pinSet = entity?.pinHash != null,
+            biometricsEnabled = entity?.biometricsEnabled == true,
+            biometricsAvailable = BiometricGate.canAuthenticate(context),
+            disguiseOn = entity?.disguiseOn == true,
+            reminderTime = entity?.reminderTime,
+            hardModeEnabled = hardMode,
+            lightTheme = lightTheme,
+        )
+    }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -100,6 +109,20 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.setDisguise(on, null)
             DisguiseManager.setDisguised(context, on)
+        }
+    }
+
+    /** Hard Mode «Битва за щит»: вкл/выкл челлендж на отключение блокировщика. */
+    fun setHardMode(enabled: Boolean) {
+        viewModelScope.launch {
+            com.noono.app.system.hardmode.HardModeStore.setEnabled(context, enabled)
+        }
+    }
+
+    /** Светлая тема: сохранить и применить сразу. */
+    fun setLightTheme(light: Boolean) {
+        viewModelScope.launch {
+            com.noono.app.system.theme.ThemeStore.setLight(context, light)
         }
     }
 

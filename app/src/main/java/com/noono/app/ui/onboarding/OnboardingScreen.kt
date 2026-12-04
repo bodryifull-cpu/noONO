@@ -307,10 +307,10 @@ private fun OnboardingPageScience() {
 
         NoonoCard(modifier = Modifier.fillMaxWidth()) {
             SciencePoint("КПТ", "Карточка срыва по схеме ABC: триггер → мысль → действие")
-            SciencePoint("Urge Surfing", "Тяга — это волна. Её можно переждать, не сдаваясь")
-            SciencePoint("HRT", "Тягу перебивает конкурирующее действие: прогулка, холодный душ, 20 отжиманий")
+            SciencePoint("Сёрфинг тяги", "Тяга — это волна. Её можно переждать, не сдаваясь")
+            SciencePoint("Конкурирующий ответ", "Тягу перебивает другое действие: прогулка, холодный душ, 20 отжиманий")
             SciencePoint("Дофамин", "Восстановление системы вознаграждения — шаг за шагом")
-            SciencePoint("Relapse Prevention", "Срыв — это ранение в бою, а не позор")
+            SciencePoint("Профилактика срывов", "Срыв — это ранение в бою, а не позор")
         }
 
         Spacer(Modifier.height(18.dp))
@@ -383,10 +383,10 @@ private fun OnboardingPagePrivacy() {
             // Честно: что защищено локально
             PrivacyPoint(icon = "✓", text = "Нет регистрации, аккаунтов, облаков", isPositive = true)
             PrivacyPoint(icon = "✓", text = "Дневник, срывы и статистика — только в локальной базе на устройстве", isPositive = true)
-            PrivacyPoint(icon = "✓", text = "База шифруется SQLCipher, ключ — в Android Keystore", isPositive = true)
+            PrivacyPoint(icon = "✓", text = "База зашифрована, ключ хранится в защищённом хранилище устройства", isPositive = true)
             PrivacyPoint(icon = "✓", text = "Нет аналитики, трекеров, сторонних SDK", isPositive = true)
             PrivacyPoint(icon = "✓", text = "Резервное копирование в облако запрещено", isPositive = true)
-            PrivacyPoint(icon = "✓", text = "Вход по PIN или биометрии", isPositive = true)
+            PrivacyPoint(icon = "✓", text = "Вход по ПИН-коду или биометрии", isPositive = true)
             // Честно: единственное, что уходит наружу при активном блокировщике
             PrivacyPoint(
                 icon = "•",
@@ -633,7 +633,7 @@ private fun PinInput(
 ) {
     NoonoCard(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = "PIN для входа",
+            text = "ПИН для входа",
             style = NoonoType.Headline,
             color = NoonoPalette.Ink,
         )

@@ -173,7 +173,9 @@ fun DayScreen(
                             if (relapse.tagsCsv.isNotBlank()) {
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    text = relapse.tagsCsv.replace(",", " · "),
+                                    text = relapse.tagsCsv.split(',')
+                                        .map { com.noono.app.data.app.rules.TriggerDictionary.displayName(it.trim()) }
+                                        .joinToString(" · "),
                                     style = NoonoType.Caption,
                                     color = NoonoPalette.Steel,
                                 )

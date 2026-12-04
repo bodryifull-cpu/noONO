@@ -52,7 +52,10 @@ import kotlinx.coroutines.launch
  * Дизайн: кованое железо + гербовое золото (см. NoonoComponents).
  */
 @Composable
-fun BlockerScreen(viewModel: BlockerViewModel = hiltViewModel()) {
+fun BlockerScreen(
+    onNavigateToChallenge: () -> Unit = {},
+    viewModel: BlockerViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -117,6 +120,7 @@ fun BlockerScreen(viewModel: BlockerViewModel = hiltViewModel()) {
             StatusCard(
                 running = state.running,
                 blockedCount = state.blockedCount,
+                pauseUntil = state.pauseUntil,
             )
 
             // Чекбокс согласия (если ещё не дано)
@@ -146,9 +150,17 @@ fun BlockerScreen(viewModel: BlockerViewModel = hiltViewModel()) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {
+                // Hard Mode: отключение — через «Битву за щит» (математический
+                // челлендж). Выключен в настройках — опускаем сразу.
                 NoonoSecondaryButton(
-                    text = "Опустить щит",
-                    onClick = { viewModel.stopBlocker() },
+                    text = if (state.hardModeEnabled) "Опустить щит (битва)" else "Опустить щит",
+                    onClick = {
+                        if (state.hardModeEnabled) {
+                            onNavigateToChallenge()
+                        } else {
+                            viewModel.stopBlocker()
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -157,7 +169,7 @@ fun BlockerScreen(viewModel: BlockerViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun StatusCard(running: Boolean, blockedCount: Int) {
+private fun StatusCard(running: Boolean, blockedCount: Int, pauseUntil: Long) {
     NoonoCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -186,6 +198,16 @@ private fun StatusCard(running: Boolean, blockedCount: Int) {
                 )
             }
         }
+        // Пауза после победы в «Битве за щит»: честно показываем, когда
+        // дозор встанет обратно.
+        if (!running && pauseUntil > System.currentTimeMillis()) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Победа в битве: щит вернётся в ${formatPauseTime(pauseUntil)}",
+                style = NoonoType.Caption,
+                color = NoonoPalette.Gold,
+            )
+        }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             NoonoSectionLabel(text = "Заблокировано доменов")
@@ -207,6 +229,10 @@ private fun StatusCard(running: Boolean, blockedCount: Int) {
         )
     }
 }
+
+private fun formatPauseTime(epochMillis: Long): String =
+    java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+        .format(java.util.Date(epochMillis))
 
 @Composable
 private fun ConsentCard() {

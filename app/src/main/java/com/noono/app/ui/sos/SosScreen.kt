@@ -180,7 +180,7 @@ private fun HrtSuggestions() {
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            text = "HRT: тяга живёт в привычке. Дай телу другое действие — волна спадёт быстрее.",
+            text = "Тяга живёт в привычке. Дай телу другое действие — волна спадёт быстрее.",
             style = NoonoType.Caption,
             color = NoonoPalette.SteelDim,
             modifier = Modifier.fillMaxWidth(),
