@@ -66,6 +66,9 @@ object NavDestinations {
 
     /** Битва за щит (Hard Mode): математический челлендж на отключение. */
     const val CHALLENGE = "challenge"
+
+    /** Правила блокировки и журнал попыток. */
+    const val SHIELD_RULES = "shield_rules"
 }
 
 /**
@@ -142,7 +145,12 @@ fun NoonoNavHost(
         composable(NavDestinations.BLOCKER) {
             BlockerScreen(
                 onNavigateToChallenge = { navController.navigate(NavDestinations.CHALLENGE) },
+                onNavigateToRules = { navController.navigate(NavDestinations.SHIELD_RULES) },
             )
+        }
+
+        composable(NavDestinations.SHIELD_RULES) {
+            com.noono.app.ui.shield.ShieldRulesScreen()
         }
 
         composable(NavDestinations.CALENDAR) {

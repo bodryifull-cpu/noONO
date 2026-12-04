@@ -68,9 +68,11 @@ fun NoonoApp(
         .collectAsStateWithLifecycle()
     val pinSet by lockViewModel.pinSet.collectAsStateWithLifecycle()
 
-    // Автоподъём щита, если победная пауза «Битвы за щит» истекла.
+    // Автоподъём щита, если победная пауза «Битвы за щит» истекла,
+    // и авто-подъём внутри риск-окна.
     androidx.compose.runtime.LaunchedEffect(Unit) {
         mainViewModel.resumeShieldIfPauseExpired()
+        mainViewModel.enforceRiskWindowOnOpen()
     }
 
     // Разблокировка живёт на время процесса; rememberSaveable переживает поворот.

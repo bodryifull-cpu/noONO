@@ -198,6 +198,17 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(NoonoDimens.SectionSpacing))
 
+            // --- Риск-окно (ФАЗА 3.4) --------------------------------------------
+            RiskWindowCard(
+                enabled = state.riskWindowEnabled,
+                startHour = state.riskStartHour,
+                endHour = state.riskEndHour,
+                onChange = viewModel::setRiskWindow,
+                onSuggest = viewModel::suggestRiskWindowFromAnalytics,
+            )
+
+            Spacer(Modifier.height(NoonoDimens.SectionSpacing))
+
             // --- Маскировка -----------------------------------------------------
             NoonoCard(modifier = Modifier.fillMaxWidth()) {
                 NoonoToggleRow(
@@ -315,6 +326,95 @@ private val REMINDER_REGEX = Regex("""^([01]\d|2[0-3]):[0-5]\d$""")
 /** Невалидный черновик времени заменяем дефолтом 20:00 — напоминание не ломается. */
 private fun validReminderOrDefault(draft: String): String =
     if (REMINDER_REGEX.matches(draft)) draft else "20:00"
+
+/**
+ * Карточка риск-окна: авто-блок в опасные часы (ФАЗА 3.4).
+ * Окно может идти через полночь (например, 22:00–02:00).
+ */
+@Composable
+private fun RiskWindowCard(
+    enabled: Boolean,
+    startHour: Int?,
+    endHour: Int?,
+    onChange: (enabled: Boolean, startHour: Int?, endHour: Int?) -> Unit,
+    onSuggest: (onResult: (String) -> Unit) -> Unit,
+) {
+    var hint by remember { mutableStateOf<String?>(null) }
+    val start = startHour ?: 22
+    val end = endHour ?: 2
+
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        NoonoToggleRow(
+            title = "Риск-окно",
+            subtitle = "Щит поднимается сам в опасные часы",
+            checked = enabled,
+            enabled = true,
+            onChange = { on ->
+                onChange(on, if (on) start else null, if (on) end else null)
+            },
+        )
+
+        if (enabled) {
+            Spacer(Modifier.height(10.dp))
+            HourStepper(
+                label = "Начало",
+                hour = start,
+                onChange = { onChange(true, it, end) },
+            )
+            Spacer(Modifier.height(6.dp))
+            HourStepper(
+                label = "Конец",
+                hour = end,
+                onChange = { onChange(true, start, it) },
+            )
+            Spacer(Modifier.height(10.dp))
+            NoonoSecondaryButton(
+                text = "Подобрать по моей аналитике",
+                onClick = { onSuggest { msg -> hint = msg } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            hint?.let {
+                Spacer(Modifier.height(6.dp))
+                Text(text = it, style = NoonoType.Caption2, color = NoonoPalette.Gold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HourStepper(
+    label: String,
+    hour: Int,
+    onChange: (Int) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = label,
+            style = NoonoType.Callout,
+            color = NoonoPalette.Steel,
+            modifier = Modifier.weight(1f),
+        )
+        com.noono.app.ui.components.NoonoChip(
+            label = "−",
+            selected = false,
+            onClick = { onChange((hour + 23) % 24) },
+        )
+        Text(
+            text = "%02d:00".format(hour),
+            style = NoonoType.Mono,
+            color = NoonoPalette.Gold,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+        com.noono.app.ui.components.NoonoChip(
+            label = "+",
+            selected = false,
+            onClick = { onChange((hour + 1) % 24) },
+        )
+    }
+}
 
 @Composable
 private fun NoonoToggleRow(

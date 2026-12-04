@@ -22,9 +22,10 @@ import kotlinx.coroutines.launch
 class MainViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val vpnController: VpnController,
+    private val settingsRepository: com.noono.app.data.app.repository.SettingsRepository,
 ) : ViewModel() {
 
-    /** Поднять щит, если победная пауза истекла. Идемпотентно. */
+    /** Поднять щит, если победная пауза «Битвы за щит» истекла. Идемпотентно. */
     fun resumeShieldIfPauseExpired() {
         viewModelScope.launch {
             runCatching {
@@ -35,6 +36,28 @@ class MainViewModel @Inject constructor(
                         vpnController.startBlockerService()
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Риск-окно (ФАЗА 3.4): приложение открыто ВНУТРИ опасного окна, а щит
+     * опущен — поднимаем автоматически (foreground-старт разрешён).
+     */
+    fun enforceRiskWindowOnOpen() {
+        viewModelScope.launch {
+            runCatching {
+                val settings = settingsRepository.get()
+                if (!settings.riskWindowEnabled) return@runCatching
+                val start = settings.riskWindowStartHour ?: return@runCatching
+                val end = settings.riskWindowEndHour ?: return@runCatching
+                val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+                if (!com.noono.app.system.riskwindow.RiskWindow.isActive(hour, start, end)) {
+                    return@runCatching
+                }
+                if (vpnController.state.value is VpnController.State.Running) return@runCatching
+                if (vpnController.checkPreconditions() != null) return@runCatching
+                vpnController.startBlockerService()
             }
         }
     }

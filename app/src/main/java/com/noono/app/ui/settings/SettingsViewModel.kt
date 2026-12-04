@@ -32,6 +32,10 @@ data class SettingsUiState(
     val hardModeEnabled: Boolean = true,
     /** Светлая тема. */
     val lightTheme: Boolean = false,
+    /** Риск-окно (ФАЗА 3.4): авто-блок в опасные часы. */
+    val riskWindowEnabled: Boolean = false,
+    val riskStartHour: Int? = null,
+    val riskEndHour: Int? = null,
     val working: Boolean = false,
     val doneMessage: String? = null,
 )
@@ -49,6 +53,8 @@ class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository,
     private val dataPortability: DataPortabilityRepository,
+    private val relapseRepository: com.noono.app.data.app.repository.RelapseRepository,
+    private val urgeRepository: com.noono.app.data.app.repository.UrgeRepository,
 ) : ViewModel() {
 
     private val pinRegex = Regex("""^\d{4,6}$""")
@@ -66,6 +72,9 @@ class SettingsViewModel @Inject constructor(
             reminderTime = entity?.reminderTime,
             hardModeEnabled = hardMode,
             lightTheme = lightTheme,
+            riskWindowEnabled = entity?.riskWindowEnabled == true,
+            riskStartHour = entity?.riskWindowStartHour,
+            riskEndHour = entity?.riskWindowEndHour,
         )
     }
         .stateIn(
@@ -123,6 +132,50 @@ class SettingsViewModel @Inject constructor(
     fun setLightTheme(light: Boolean) {
         viewModelScope.launch {
             com.noono.app.system.theme.ThemeStore.setLight(context, light)
+        }
+    }
+
+    /** Риск-окно: сохранить настройку и перепланировать будильники (ФАЗА 3.4). */
+    fun setRiskWindow(enabled: Boolean, startHour: Int?, endHour: Int?) {
+        val safeStart = startHour?.coerceIn(0, 23)
+        val safeEnd = endHour?.coerceIn(0, 23)
+        viewModelScope.launch {
+            settingsRepository.setRiskWindow(enabled, safeStart, safeEnd)
+            if (enabled && safeStart != null && safeEnd != null && safeStart != safeEnd) {
+                com.noono.app.system.riskwindow.RiskWindowScheduler.schedule(context, safeStart, safeEnd)
+            } else {
+                com.noono.app.system.riskwindow.RiskWindowScheduler.cancel(context)
+            }
+        }
+    }
+
+    /**
+     * Подобрать риск-окно по аналитике (связка 2.7 → 3.4): 3-часовое окно
+     * с пиком тяг и срывов. При нехватке данных — честное сообщение.
+     */
+    fun suggestRiskWindowFromAnalytics(onResult: (String) -> Unit) {
+        viewModelScope.launch {
+            runCatching {
+                val relapses = relapseRepository.loadAll()
+                val urges = urgeRepository.loadAll()
+                val histogram = IntArray(24)
+                (relapses.map { it.datetime } + urges.map { it.datetime }).forEach { epoch ->
+                    histogram[com.noono.app.data.app.repository.util.LocalDate.hourOfDay(epoch)]++
+                }
+                val suggestion = com.noono.app.system.riskwindow.RiskWindow.suggestWindow(histogram)
+                if (suggestion != null) {
+                    setRiskWindow(true, suggestion.first, suggestion.second)
+                    onResult(
+                        "Риск-окно подобрано: %02d:00–%02d:00 — твой пик по данным.".format(
+                            suggestion.first, suggestion.second,
+                        ),
+                    )
+                } else {
+                    onResult("Данных пока мало. Отметь несколько тяг и срывов — тогда подберу окно.")
+                }
+            }.onFailure {
+                onResult("Не удалось посчитать: ${it.message}")
+            }
         }
     }
 

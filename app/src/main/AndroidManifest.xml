@@ -127,6 +127,11 @@
             android:name=".system.reminder.CheckinReminderReceiver"
             android:exported="false" />
 
+        <!-- Риск-окно: авто-подъём/опускание щита по расписанию (ФАЗА 3.4). -->
+        <receiver
+            android:name=".system.riskwindow.RiskWindowReceiver"
+            android:exported="false" />
+
         <!--
             BlockerVpnService — ядро блокировщика.
             android:permission="android.permission.BIND_VPN_SERVICE" — только

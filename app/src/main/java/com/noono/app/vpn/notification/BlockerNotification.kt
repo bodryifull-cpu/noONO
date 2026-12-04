@@ -75,8 +75,39 @@ class BlockerNotification @Inject constructor(
             .build()
     }
 
+    /**
+     * Friction-уведомление о заблокированной попытке (ФАЗА 3.2).
+     *
+     * Момент срабатывания блокировки — это пик тяги: уведомление называет
+     * волну и предлагает переждать её (тап открывает приложение, откуда
+     * рукой подать до SOS). НЕ постоянное — показывается с троттлингом
+     * из сервиса, чтобы не спамить.
+     */
+    fun buildAttackAlert(domain: String): Notification {
+        val openAppIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val openAppPending = PendingIntent.getActivity(
+            context, 1, openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        return NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_shield)
+            .setContentTitle(context.getString(R.string.notif_attack_title))
+            .setContentText(context.getString(R.string.notif_attack_text, domain))
+            .setAutoCancel(true)
+            .setSilent(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setContentIntent(openAppPending)
+            .build()
+    }
+
     companion object {
         const val CHANNEL_ID = "noono_blocker_running"
         const val NOTIFICATION_ID = 0xB10C  // «BLOC» в hex
+        const val ATTACK_NOTIFICATION_ID = 0xA77AC // «ATTACK»
     }
 }

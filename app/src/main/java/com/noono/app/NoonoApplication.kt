@@ -59,6 +59,21 @@ class NoonoApplication : Application() {
                 }
                 // Утренняя клятва — всегда (отдельного тумблера нет).
                 CheckinReminderScheduler.scheduleMorning(this@NoonoApplication)
+
+                // Риск-окно: восстанавливаем будильники (AlarmManager не
+                // переживает перезагрузку устройства).
+                if (settings.riskWindowEnabled &&
+                    settings.riskWindowStartHour != null &&
+                    settings.riskWindowEndHour != null
+                ) {
+                    com.noono.app.system.riskwindow.RiskWindowScheduler.schedule(
+                        this@NoonoApplication,
+                        settings.riskWindowStartHour,
+                        settings.riskWindowEndHour,
+                    )
+                } else {
+                    com.noono.app.system.riskwindow.RiskWindowScheduler.cancel(this@NoonoApplication)
+                }
             }
         }
     }

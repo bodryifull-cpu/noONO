@@ -14,6 +14,14 @@
     <string name="notif_blocker_paused_title">Пауза</string>
     <string name="notif_blocker_paused_text">Щит опущен до %1$s. Возвращайся, рыцарь.</string>
 
+    <!-- Friction-уведомление о заблокированной попытке -->
+    <string name="notif_attack_title">Дозор отбил атаку</string>
+    <string name="notif_attack_text">%1$s заблокирован. Волна поднялась — пережди её: открой приложение и нажми SOS.</string>
+
+    <!-- Уведомление риск-окна -->
+    <string name="notif_risk_window_title">Риск-окно началось</string>
+    <string name="notif_risk_window_text">Твой опасный час. Подними щит — открой приложение.</string>
+
     <!-- Онбординг -->
     <string name="onboarding_title_science">Твой щит — наука</string>
     <string name="onboarding_title_privacy">Ничего не покидает это устройство</string>

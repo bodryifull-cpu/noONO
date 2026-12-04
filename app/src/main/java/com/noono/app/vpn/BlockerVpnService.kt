@@ -56,6 +56,7 @@ class BlockerVpnService : VpnService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var loopJob: Job? = null
     private val blockedCount = AtomicInteger(0)
+    @Volatile private var lastAttackAlertAt: Long = 0L
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         try {
@@ -163,6 +164,18 @@ class BlockerVpnService : VpnService() {
                                 // Логируем попытку + уведомляем контроллер (UI).
                                 controller.logAccessAttempt(domain, blocked = true, queryType = 1)
                                 publishRunningTick(newCount)
+                                // Friction (3.2): в момент пика тяги — мягкое
+                                // уведомление «пережди волну». Троттлинг, чтобы
+                                // серия запросов не превратилась в спам.
+                                val now = System.currentTimeMillis()
+                                if (now - lastAttackAlertAt > ATTACK_ALERT_MIN_INTERVAL_MS) {
+                                    lastAttackAlertAt = now
+                                    val nm = getSystemService(android.app.NotificationManager::class.java)
+                                    nm?.notify(
+                                        BlockerNotification.ATTACK_NOTIFICATION_ID,
+                                        notifier.buildAttackAlert(domain),
+                                    )
+                                }
                             }.onFailure { e ->
                                 Log.w(TAG, "block bookkeeping failed: ${e.message}")
                             }
@@ -261,5 +274,8 @@ class BlockerVpnService : VpnService() {
         const val ACTION_STOP  = "com.noono.app.vpn.STOP"
         private const val TAG = "BlockerVpnService"
         private const val UPDATE_NOTIF_EVERY = 10
+
+        /** Минимальный интервал между friction-уведомлениями об атаке. */
+        private const val ATTACK_ALERT_MIN_INTERVAL_MS = 120_000L
     }
 }

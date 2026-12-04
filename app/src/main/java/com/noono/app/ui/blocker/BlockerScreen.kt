@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun BlockerScreen(
     onNavigateToChallenge: () -> Unit = {},
+    onNavigateToRules: () -> Unit = {},
     viewModel: BlockerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -164,6 +165,15 @@ fun BlockerScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+
+            Spacer(Modifier.height(12.dp))
+
+            // Правила и журнал попыток — всегда доступны.
+            NoonoSecondaryButton(
+                text = "Правила и попытки",
+                onClick = onNavigateToRules,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

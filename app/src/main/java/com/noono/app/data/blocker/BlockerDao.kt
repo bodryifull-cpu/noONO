@@ -22,8 +22,20 @@ interface BlockerDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRules(rules: List<BlockRuleEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRule(rule: BlockRuleEntity): Long
+
+    @androidx.room.Delete
+    suspend fun deleteRule(rule: BlockRuleEntity)
+
     @Query("SELECT * FROM block_rules WHERE enabled = 1")
     suspend fun loadActiveRules(): List<BlockRuleEntity>
+
+    @Query("SELECT * FROM block_rules WHERE source != 'ASSET' ORDER BY created_at DESC")
+    fun observeUserRules(): Flow<List<BlockRuleEntity>>
+
+    @Query("SELECT * FROM block_rules WHERE source != 'ASSET'")
+    suspend fun loadUserRules(): List<BlockRuleEntity>
 
     @Query("DELETE FROM block_rules WHERE source = :source")
     suspend fun deleteBySource(source: BlockRuleEntity.Source)

@@ -39,6 +39,10 @@ data class AnalyticsUiState(
     val weekBars: List<WeekBar> = emptyList(),
     val rules: List<AssociationRule> = emptyList(),
     val topWords: List<Pair<String, Int>> = emptyList(),
+    /** Сколько попыток пробить щит зафиксировано (журнал AccessAttempt). */
+    val shieldAttempts: Int = 0,
+    /** Топ доменов, которые дозор отбивал. */
+    val topBlockedDomains: List<Pair<String, Int>> = emptyList(),
     val hasData: Boolean = false,
 )
 
@@ -47,14 +51,16 @@ class AnalyticsViewModel @Inject constructor(
     relapseRepository: RelapseRepository,
     urgeRepository: UrgeRepository,
     dayRepository: DayRepository,
+    blockerDao: com.noono.app.data.blocker.BlockerDao,
 ) : ViewModel() {
 
     val uiState: StateFlow<AnalyticsUiState> = combine(
         relapseRepository.observeAll(),
         urgeRepository.observeAll(),
         dayRepository.observeAll(),
-    ) { relapses, urges, days ->
-        buildState(relapses, urges, days)
+        blockerDao.observeRecent(500),
+    ) { relapses, urges, days, attempts ->
+        buildState(relapses, urges, days, attempts)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -65,6 +71,7 @@ class AnalyticsViewModel @Inject constructor(
         relapses: List<com.noono.app.data.app.entity.RelapseEntity>,
         urges: List<com.noono.app.data.app.entity.UrgeEntity>,
         days: List<com.noono.app.data.app.entity.DayEntity>,
+        attempts: List<com.noono.app.data.blocker.AccessAttemptEntity>,
     ): AnalyticsUiState {
         val now = System.currentTimeMillis()
         val windowStart = now - WINDOW_MILLIS
@@ -100,13 +107,26 @@ class AnalyticsViewModel @Inject constructor(
             topN = 12,
         )
 
+        // Журнал щита (3.2): топ доменов, которые дозор отбивал.
+        val blockedAttempts = attempts.filter { it.blocked }
+        val topBlockedDomains = blockedAttempts
+            .groupingBy { it.domain }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .take(8)
+            .map { it.key to it.value }
+
         return AnalyticsUiState(
             topTriggers = topTriggers,
             heatmap = heatmap,
             weekBars = buildWeekBars(days),
             rules = rules,
             topWords = topWords,
-            hasData = relapses.isNotEmpty() || urges.isNotEmpty() || days.isNotEmpty(),
+            shieldAttempts = blockedAttempts.size,
+            topBlockedDomains = topBlockedDomains,
+            hasData = relapses.isNotEmpty() || urges.isNotEmpty() || days.isNotEmpty() ||
+                blockedAttempts.isNotEmpty(),
         )
     }
 

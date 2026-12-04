@@ -179,6 +179,28 @@ fun AnalyticsScreen(
                 Spacer(Modifier.height(4.dp))
             }
 
+            if (state.topBlockedDomains.isNotEmpty()) {
+                SectionLabel("ЩИТ ДЕРЖИТ УДАР · ЖУРНАЛ БЛОКИРОВОК")
+                NoonoCard(modifier = Modifier.fillMaxWidth()) {
+                    val max = state.topBlockedDomains.maxOf { it.second }.coerceAtLeast(1)
+                    state.topBlockedDomains.forEach { (domain, count) ->
+                        BarRow(
+                            label = domain,
+                            fraction = count / max.toFloat(),
+                            value = "$count",
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    Text(
+                        text = "Всего отбито попыток: ${state.shieldAttempts}. " +
+                            "Каждая — волна, которую ты не заметил.",
+                        style = NoonoType.Caption2,
+                        color = NoonoPalette.SteelDim,
+                    )
+                }
+                Spacer(Modifier.height(NoonoDimens.SectionSpacing))
+            }
+
             if (state.topWords.isNotEmpty()) {
                 SectionLabel("ЧАСТОТНЫЕ СЛОВА В ТЕКСТАХ")
                 NoonoCard(modifier = Modifier.fillMaxWidth()) {

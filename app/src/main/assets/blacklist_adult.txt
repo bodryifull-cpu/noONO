@@ -5,61 +5,216 @@
 #   @allow trusted.com      — whitelist (никогда не блокируется)
 #   # комментарий
 #
-# Источники: StevenBlack/unified-hosts, OISD, NoTrack (только категория adult).
-# Это ДЕМО-СПИСОК для proof-of-concept. Перед публикацией в RuStore замените
-# на полноценный, профильтрованный по категории adult, и подпишите контрольную
-# сумму для анти-подмены.
+# Курируемый список по мотивам категории adult из StevenBlack/unified-hosts,
+# OISD и NoTrack: крупнейшие трубы, сети, кам-сервисы, хентая и адалт-агрегаторы.
+# Собственные правила пользователя хранятся в БД (BlockRuleEntity, source=USER)
+# и накладываются поверх этого списка — файл при обновлении их не затирает.
 
-# === Категория: adult (демо, ~30 доменов) ===
+# === Трубы (tube-сайты) ===
 *.pornhub.com
 *.xvideos.com
 *.xnxx.com
 *.redtube.com
 *.youporn.com
+*.tube8.com
+*.spankbang.com
+*.xhamster.com
+*.xhamster.one
+*.xhamster.desi
+*.beeg.com
+*.tnaflix.com
+*.motherless.com
+*.hqporner.com
+*.porn.com
+*.pornhd.com
+*.porn300.com
+*.pornone.com
+*.pornoxo.com
+*.porntube.com
+*.pornerbros.com
+*.youjizz.com
+*.extremetube.com
+*.drtuber.com
+*.nuvid.com
+*.sunporno.com
+*.vjav.com
+*.txxx.com
+*.upornia.com
+*.hotmovs.com
+*.tubepornclassic.com
+*.perfectgirls.net
+*.fapster.xxx
+*.hclips.com
+*.h2porn.com
+*.iceporn.com
+*.jizzbunker.com
+*.proporn.com
+*.slutload.com
+*.madthumbs.com
+*.fux.com
+*.definebabe.com
+*.empflix.com
+*.keezmovies.com
+*.porndig.com
+*.pornjam.com
+*.sxyprn.com
+*.pornbraze.com
+*.daftsex.com
+*.worldsex.com
+*.fuq.com
+*.anyporn.com
+*.alphaporno.com
+*.dansmovies.com
+*.eporner.com
+*.gotporn.com
+*.hometube.com
+*.maxporn.com
+*.pornrabbit.com
+*.sexu.com
+*.sexvid.xxx
+*.teendreams.com
+*.theclassicporn.com
+*.tubewolf.com
+*.voyeurhit.com
+*.wetplace.com
+*.xbabe.com
+*.xxxbunker.com
+*.yobt.com
+*.zedporn.com
+
+# === Сети и студии ===
 *.brazzers.com
-*.onlyfans.com
+*.kink.com
+*.bangbros.com
+*.realitykings.com
+*.mofos.com
+*.evilangel.com
+*.digitalplayground.com
+*.blacked.com
+*.vixen.com
+*.deeper.com
+*.tushy.com
+*.adulttime.com
+*.naughtyamerica.com
+*.mature.nl
+*.teamskeet.com
+*.fakehub.com
+*.babes.com
+*.21sextury.com
+*.eurogirlsescort.com
+
+# === Кам-сервисы и интерактив ===
 *.chaturbate.com
 *.stripchat.com
 *.livejasmin.com
 *.bongacams.com
-*.adultfriendfinder.com
-*.ashley-madison.com
-*.xhamster.com
-*.xhamster.one
-*.beeg.com
-*.tnaflix.com
-*.motherless.com
-*.spankbang.com
+*.cam4.com
+*.myfreecams.com
+*.camsoda.com
+*.flirt4free.com
+*.imlive.com
+*.streamate.com
+*.cammodeldirectory.com
+*.jerkmate.net
+*.jerkmate.com
+*.skyprivate.com
+*.xcams.com
+*.peachmate.com
+
+# === Подписки и «платформы» ===
+*.onlyfans.com
+*.fansly.com
+*.justfor.fans
+*.manyvids.com
+*.clips4sale.com
+*.iwantclips.com
+*.apclips.com
+*.loyalfans.com
+*.pocketstars.com
+
+# === Хентай и рисованный контент ===
 *.hentai-foundry.com
 *.e-hentai.org
+*.exhentai.org
 *.nhentai.net
+*.nhentai.to
 *.hanime.tv
 *.muchohentai.com
 *.fakku.net
-*.daftsex.com
-*.hqporner.com
-*.porn.com
-*.tube8.com
-*.youjizz.com
-*.extremetube.com
-*.kink.com
-*.jerkmate.net
-*.flirt4free.com
-*.imlive.com
-*.camsoda.com
-*.myfreecams.com
+*.hentaihaven.xxx
+*.hentaigasm.com
+*.hentaipulse.com
+*.rule34.xxx
+*.rule34video.com
+*.gelbooru.com
+*.danbooru.donmai.us
+*.tbib.org
+*.konachan.net
+*.yande.re
+*.sankakucomplex.com
+*.hentai2read.com
+*.8muses.com
+*.multporn.net
+*.comics18.org
+*.myhentaigallery.com
+*.simply-hentai.com
+*.hentaicafe.net
+*.pururin.to
+*.3hentai.net
 
-# === Категория: dating (демо) ===
+# === Агрегаторы, форумы, имиджборды ===
+*.adultfriendfinder.com
+*.ashley-madison.com
+*.imagefap.com
+*.motherless.xxx
+*.fapdecade.com
+*.pornpics.com
+*.sex.com
+*.xfree.com
+*.xfreehd.com
+*.damplips.com
+*.pornmd.com
+*.findtubes.com
+*.sharkysporn.com
+*.elephanttube.com
+*.pinkrod.com
+*.wetpussygames.com
+*.gamcore.com
+*.nutaku.net
+*.erogames.com
+*.porngames.com
+*.adultswim.singles
+
+# === Эскорт и знакомства «для взрослых» ===
+*.skipThegames.com
+*.listcrawler.eu
+*.bedpage.com
+*.slixa.com
+*.eros.com
+*.adultwork.com
+
+# === Видеочаты знакомств ===
+*.coomeet.com
+*.omegle.com
+*.chatroulette.com
+*.shagle.com
+*.dirtyroulette.com
+*.chatrandom.com
+*.camsurf.com
+*.tinychat.com
+*.fruzo.com
+
+# === Dating (опциональная категория — держим, т.к. часто связана с рецидивом) ===
 *.tinder.com
 *.bumble.com
 *.badoo.com
-
-# === Категория: hookups (демо) ===
 *.grindr.com
 *.scruff.com
+*.feeld.co
 
 # === Whitelist (НИКОГДА не блокировать) ===
-# Без них некоторые заблокированные сайты не смогут подгрузить CDN/шрифты.
+# Без них некоторые заблокированные сайты не смогут подгрузить CDN/шрифты,
+# а обычные сайты могут пострадать от ложных совпадений.
 @allow cloudflare.com
 @allow cloudfront.net
 @allow googleapis.com
@@ -68,3 +223,5 @@
 @allow unpkg.com
 @allow github.com
 @allow githubusercontent.com
+@allow wikimedia.org
+@allow wikipedia.org
