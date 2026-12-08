@@ -24,6 +24,12 @@ data class ShieldRulesUiState(
     val attempts: List<AccessAttemptEntity> = emptyList(),
     /** Счётчик для перерисовки обходов по таймеру. */
     val now: Long = System.currentTimeMillis(),
+    /** Сетевое обновление: идёт ли загрузка и последнее сообщение. */
+    val updating: Boolean = false,
+    val updateMessage: String? = null,
+    /** Метаданные последнего обновления: (время, число правил) или null. */
+    val lastUpdateAt: Long = 0L,
+    val lastUpdateCount: Int = 0,
 )
 
 /**
@@ -36,6 +42,7 @@ data class ShieldRulesUiState(
  */
 @HiltViewModel
 class ShieldRulesViewModel @Inject constructor(
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val blockerDao: BlockerDao,
     private val vpnController: VpnController,
     private val blacklist: BlockerBlacklist,
@@ -66,9 +73,51 @@ class ShieldRulesViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(now = System.currentTimeMillis())
             }
         }
+        // Метаданные последнего сетевого обновления (для карточки обновления).
+        viewModelScope.launch {
+            val last = com.noono.app.system.blockerupdate.BlacklistUpdateStore.lastUpdate(context)
+            if (last != null) {
+                _uiState.value = _uiState.value.copy(
+                    lastUpdateAt = last.first,
+                    lastUpdateCount = last.second,
+                )
+            }
+        }
     }
 
     private val domainRegex = Regex("""^[a-z0-9]([a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$""")
+
+    /**
+     * Сетевое обновление блэклиста (one-shot, после подтверждения в UI).
+     * БД обновляется атомарно: полная загрузка+парсинг → replace REMOTE-пачки.
+     */
+    fun updateFromNetwork() {
+        if (_uiState.value.updating) return
+        _uiState.value = _uiState.value.copy(updating = true, updateMessage = null)
+        viewModelScope.launch {
+            runCatching {
+                val rules = com.noono.app.system.blockerupdate.BlacklistUpdater.download(
+                    com.noono.app.system.blockerupdate.BlacklistUpdater.DEFAULT_URL,
+                )
+                // Полная замена удалённой пачки: старая сеть не копится.
+                blockerDao.deleteBySource(BlockRuleEntity.Source.REMOTE)
+                blockerDao.insertRules(rules)
+                vpnController.refreshBlacklist()
+                com.noono.app.system.blockerupdate.BlacklistUpdateStore.record(context, rules.size)
+                _uiState.value = _uiState.value.copy(
+                    updating = false,
+                    updateMessage = "Список обновлён: ${rules.size} доменов.",
+                    lastUpdateAt = System.currentTimeMillis(),
+                    lastUpdateCount = rules.size,
+                )
+            }.onFailure { e ->
+                _uiState.value = _uiState.value.copy(
+                    updating = false,
+                    updateMessage = "Не удалось обновить: ${e.message ?: "ошибка сети"}",
+                )
+            }
+        }
+    }
 
     /**
      * Добавить правило. Домен нормализуется (lowercase, без "*." и точки в

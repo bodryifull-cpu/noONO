@@ -51,6 +51,19 @@ class VpnConfigurator @Inject constructor() {
             // покрытия нужен TCP-прокси (отдельная задача, tun2socks).
             .addRoute(PRIMARY_DNS, 32)
             .addRoute(SECONDARY_DNS, 32)
+            // Душим DNS-over-HTTPS/TLS известных резолверов (ФАЗА 3.1+):
+            // их IP направляем В ТУННЕЛЬ — PacketProcessor дропает всё,
+            // что не UDP/53 (TCP/443 для DoH, TCP/853 для DoT). Chrome и др.
+            // откатываются на системный DNS, который мы фильтруем.
+            // UDP/53 на эти же адреса продолжает работать (наш форвард).
+            .addRoute(DOH_SECONDARY_DNS, 32)   // 8.8.4.4 (Google)
+            .addRoute(DOH_CLOUDFLARE_ALT, 32)  // 1.0.0.1 (Cloudflare)
+            .addRoute(DOH_QUAD9, 32)           // 9.9.9.9
+            .addRoute(DOH_QUAD9_ALT, 32)       // 149.112.112.112
+            .addRoute(DOH_OPENDNS, 32)         // 208.67.222.222
+            .addRoute(DOH_OPENDNS_ALT, 32)     // 208.67.220.220
+            .addRoute(DOH_ADGUARD, 32)         // 94.140.14.14
+            .addRoute(DOH_ADGUARD_ALT, 32)     // 94.140.15.15
             // DNS-серверы: задаём СВОИ — система направит на них резолв
             // всех приложений, а маршруты выше завернут эти запросы в туннель.
             .addDnsServer(PRIMARY_DNS)
@@ -66,5 +79,16 @@ class VpnConfigurator @Inject constructor() {
         const val PRIMARY_DNS = "1.1.1.1"
         const val SECONDARY_DNS = "8.8.8.8"
         const val MTU = 1500
+
+        // Известные IP DoH/DoT-резолверов — заворачиваем в туннель,
+        // чтобы дропать их TLS-трафик (TCP/443, TCP/853).
+        const val DOH_SECONDARY_DNS = "8.8.4.4"
+        const val DOH_CLOUDFLARE_ALT = "1.0.0.1"
+        const val DOH_QUAD9 = "9.9.9.9"
+        const val DOH_QUAD9_ALT = "149.112.112.112"
+        const val DOH_OPENDNS = "208.67.222.222"
+        const val DOH_OPENDNS_ALT = "208.67.220.220"
+        const val DOH_ADGUARD = "94.140.14.14"
+        const val DOH_ADGUARD_ALT = "94.140.15.15"
     }
 }

@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +36,7 @@ import com.noono.app.ui.components.NoonoChip
 import com.noono.app.ui.components.NoonoHeraldicDivider
 import com.noono.app.ui.components.NoonoLargeTitle
 import com.noono.app.ui.components.NoonoPrimaryButton
+import com.noono.app.ui.components.NoonoSecondaryButton
 import com.noono.app.ui.components.NoonoSectionLabel
 import com.noono.app.ui.palette.NoonoDimens
 import com.noono.app.ui.palette.NoonoPalette
@@ -70,6 +73,17 @@ fun ShieldRulesScreen(
             Spacer(Modifier.height(10.dp))
             NoonoHeraldicDivider()
             Spacer(Modifier.height(16.dp))
+
+            // --- Сетевое обновление списка --------------------------------------
+            NetworkUpdateCard(
+                updating = state.updating,
+                message = state.updateMessage,
+                lastUpdateAt = state.lastUpdateAt,
+                lastUpdateCount = state.lastUpdateCount,
+                onConfirm = viewModel::updateFromNetwork,
+            )
+
+            Spacer(Modifier.height(NoonoDimens.SectionSpacing))
 
             // --- Добавить правило ------------------------------------------------
             AddRuleCard(
@@ -271,3 +285,74 @@ private fun AttemptRow(
 private fun formatAttemptTime(epochMillis: Long): String = runCatching {
     SimpleDateFormat("d MMM, HH:mm", Locale.getDefault()).format(Date(epochMillis))
 }.getOrDefault("")
+
+/**
+ * Карточка сетевого обновления блэклиста (one-shot, ФАЗА 3.1).
+ *
+ * Приватность: загрузка только по явному действию, один GET-запрос
+ * на проверенный хост (StevenBlack/hosts, категория porn). Никаких
+ * трекеров; нашим логам ничего не уходит.
+ */
+@Composable
+private fun NetworkUpdateCard(
+    updating: Boolean,
+    message: String?,
+    lastUpdateAt: Long,
+    lastUpdateCount: Int,
+    onConfirm: () -> Unit,
+) {
+    var showConfirm by remember { mutableStateOf(false) }
+
+    NoonoCard(modifier = Modifier.fillMaxWidth()) {
+        NoonoSectionLabel(text = "ОБНОВЛЕНИЕ СПИСКА ИЗ СЕТИ")
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = if (lastUpdateAt > 0) {
+                "Последнее обновление: ${formatAttemptTime(lastUpdateAt)} · ${lastUpdateCount} доменов"
+            } else {
+                "Полный список (≈76 000 доменов) от StevenBlack — по требованию, один запрос."
+            },
+            style = NoonoType.Caption2,
+            color = NoonoPalette.SteelDim,
+        )
+        Spacer(Modifier.height(10.dp))
+        NoonoSecondaryButton(
+            text = if (updating) "Скачиваем…" else "Обновить список",
+            onClick = { showConfirm = true },
+            enabled = !updating,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        message?.let {
+            Spacer(Modifier.height(6.dp))
+            Text(text = it, style = NoonoType.Caption2, color = NoonoPalette.Gold)
+        }
+    }
+
+    if (showConfirm) {
+        AlertDialog(
+            onDismissRequest = { showConfirm = false },
+            title = { Text("Скачать список из сети?", style = NoonoType.Title) },
+            text = {
+                Text(
+                    "Приложение сделает один HTTPS-запрос к raw.githubusercontent.com " +
+                        "(список доменов StevenBlack). Больше ничего никуда не уходит. " +
+                        "Список сохранится на устройстве и применится сразу.",
+                    style = NoonoType.Body,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showConfirm = false
+                    onConfirm()
+                }) {
+                    Text("Скачать", color = NoonoPalette.Gold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirm = false }) {
+                    Text("Отмена", color = NoonoPalette.Steel)
+                }
+            },
+        )
+    }
+}

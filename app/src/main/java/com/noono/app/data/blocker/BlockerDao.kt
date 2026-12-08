@@ -31,7 +31,7 @@ interface BlockerDao {
     @Query("SELECT * FROM block_rules WHERE enabled = 1")
     suspend fun loadActiveRules(): List<BlockRuleEntity>
 
-    @Query("SELECT * FROM block_rules WHERE source != 'ASSET' ORDER BY created_at DESC")
+    @Query("SELECT * FROM block_rules WHERE source = 'USER' ORDER BY created_at DESC")
     fun observeUserRules(): Flow<List<BlockRuleEntity>>
 
     @Query("SELECT * FROM block_rules WHERE source != 'ASSET'")

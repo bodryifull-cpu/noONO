@@ -44,5 +44,5 @@ data class BlockRuleEntity(
     val enabled: Boolean = true,
 ) {
     enum class Kind { EXACT, WILDCARD, ALLOW }
-    enum class Source { ASSET, USER, DEFAULT }
+    enum class Source { ASSET, USER, DEFAULT, REMOTE }
 }

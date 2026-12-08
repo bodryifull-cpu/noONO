@@ -212,6 +212,14 @@
 *.scruff.com
 *.feeld.co
 
+# === DoH/DoT-эндпоинты (душим, чтобы приложения откатывались на системный DNS) ===
+dns.google
+mozilla.cloudflare-dns.com
+cloudflare-dns.com
+dns.quad9.net
+dns.adguard-dns.com
+doh.opendns.com
+
 # === Whitelist (НИКОГДА не блокировать) ===
 # Без них некоторые заблокированные сайты не смогут подгрузить CDN/шрифты,
 # а обычные сайты могут пострадать от ложных совпадений.
